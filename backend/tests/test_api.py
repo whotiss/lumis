@@ -13,7 +13,7 @@ from app.config import Settings
 from app.main import create_app
 from app.consent import CONSENT_VERSION
 from app.ml.predictor import ModelConfig, postprocess, preprocess
-from app.wording import DISCLAIMER
+from app.wording import DISCLAIMER, RESULT_DISCLAIMER
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
 CLASSES = ["acne", "eczema", "psoriasis", "scabies", "tinea"]
@@ -117,7 +117,7 @@ def test_high_band(env):
     assert body["band"] == "high" and body["band_label"] == "High confidence"
     assert body["condition"] == {"id": "acne", "name": "Acne"} and body["confidence"] > 0.9
     assert body["recommended_action"] == "monitor" and body["show_clinics"] is False
-    assert body["disclaimer"] == DISCLAIMER
+    assert body["disclaimer"] == RESULT_DISCLAIMER and "even for normal skin" in body["disclaimer"]
     assert body["symptom_details"] == {"duration": "1_to_4_weeks", "itchy": True, "changing": None}
     assert body["created_at"].endswith(("Z", "+00:00"))                       # always UTC
 
