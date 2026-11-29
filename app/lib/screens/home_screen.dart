@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../app_settings.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../sparkle.dart';
 import '../theme.dart';
@@ -51,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
     final brightness = Theme.of(context).brightness;
+    final s = context.s;
     final last = _last;
     return Scaffold(
       body: SafeArea(
@@ -62,54 +63,43 @@ class _HomeScreenState extends State<HomeScreen> {
               const Spacer(),
               SquareIconButton(
                 icon: brightness == Brightness.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                tooltip: brightness == Brightness.dark ? 'Switch to light mode' : 'Switch to dark mode',
+                tooltip: brightness == Brightness.dark ? s.switchToLight : s.switchToDark,
                 onPressed: () => context.read<AppSettings>().toggle(brightness),
               ),
               const SizedBox(width: 8),
               SquareIconButton(
                 icon: Icons.tune_rounded,
-                tooltip: 'Settings',
+                tooltip: s.settings,
                 onPressed: () => _open(const SettingsScreen()),
               ),
             ]),
             const SizedBox(height: 22),
+            // The logo sits centered above the text (2026-11-30: it was tucked into the top-right corner and
+            // clipped, which looked off balance and hid most of its glow).
             Panel(
               raised: true,
               radius: 12,
-              padding: EdgeInsets.zero,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(children: [
-                  const Positioned(right: -10, top: -10, child: Sparkle(size: 150, animate: true)),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      const SectionLabel('Skin check'),
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 110),
-                        child: Text('Check a skin concern', style: t.headlineLarge),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Take a close-up photo. Lumis tells you which of five conditions it looks most like, and how '
-                        'sure it is.',
-                        style: t.bodyMedium?.copyWith(color: p.body),
-                      ),
-                      const SizedBox(height: 20),
-                      LumisButton(
-                        label: 'Start a screening',
-                        icon: Icons.photo_camera_outlined,
-                        onPressed: () => _open(const StartScreen()), // "what are you checking?" first
-                      ),
-                    ]),
-                  ),
-                ]),
-              ),
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                // The glow reaches about 0.9 × the star's size from its center, so the box leaves room for it.
+                const SizedBox(height: 168, child: Center(child: Sparkle(size: 100, animate: true))),
+                const SizedBox(height: 10),
+                Center(child: SectionLabel(s.skinCheck)),
+                const SizedBox(height: 10),
+                Text(s.checkConcern, style: t.headlineLarge, textAlign: TextAlign.center),
+                const SizedBox(height: 10),
+                Text(s.homeIntro, style: t.bodyMedium?.copyWith(color: p.body), textAlign: TextAlign.center),
+                const SizedBox(height: 22),
+                LumisButton(
+                  label: s.startScreening,
+                  icon: Icons.photo_camera_outlined,
+                  onPressed: () => _open(const StartScreen()), // "what are you checking?" first
+                ),
+              ]),
             ),
             if (last != null) ...[
               const SizedBox(height: 22),
-              const SectionLabel('Last screening'),
+              SectionLabel(s.lastScreening),
               const SizedBox(height: 10),
               Panel(
                 padding: const EdgeInsets.all(16),
@@ -120,7 +110,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(last.nameParts.$1, style: t.titleMedium),
-                      Text('${DateFormat('d MMM').format(last.createdAt)} · ${last.bandLabel}',
+                      // An inconclusive result already shows "Inconclusive" as its name, so just the date.
+                      Text(last.conditionName == null ? s.shortDate(last.createdAt) : '${s.shortDate(last.createdAt)} · ${last.bandLabel}',
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, color: p.muted)),
                     ]),
                   ),
@@ -133,8 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: _Tile(
                   icon: Icons.place_outlined,
-                  title: 'Dermatologists',
-                  subtitle: 'Near you, Klang Valley',
+                  title: s.dermatologists,
+                  subtitle: s.nearYou,
                   tone: PanelTone.nebula,
                   onTap: () => _open(const ClinicsScreen()),
                 ),
@@ -143,8 +134,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: _Tile(
                   icon: Icons.history_rounded,
-                  title: 'History',
-                  subtitle: 'Your past results',
+                  title: s.history,
+                  subtitle: s.pastResults,
                   onTap: () => _open(const HistoryScreen()),
                 ),
               ),
@@ -158,8 +149,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('About the conditions', style: t.titleMedium),
-                    Text('Acne, eczema, psoriasis, scabies, fungal',
+                    Text(s.aboutConditions, style: t.titleMedium),
+                    Text(s.conditionList,
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, color: p.muted)),
                   ]),
                 ),
@@ -167,8 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 26),
             Text(
-              'Lumis is a screening aid, not a medical diagnosis. If you are worried, or it is painful, spreading fast '
-              'or you feel unwell, see a doctor.',
+              s.homeFooter,
               textAlign: TextAlign.center,
               style: t.bodySmall,
             ),

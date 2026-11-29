@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../sparkle.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -28,7 +29,7 @@ class _StartScreenState extends State<StartScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: lumisAppBar(context, title: _nothingVisible ? 'Nothing visible' : 'What are you checking?'),
+      appBar: lumisAppBar(context, title: _nothingVisible ? context.s.nothingVisible : context.s.whatChecking),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         child: _nothingVisible ? _cannotCheck(context) : _choose(context),
@@ -38,28 +39,28 @@ class _StartScreenState extends State<StartScreen> {
 
   Widget _choose(BuildContext context) {
     final p = context.palette;
+    final s = context.s;
     return ListView(
       key: const ValueKey('choose'),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
       children: [
         Text(
-          'Lumis checks a photo of a rash, spot, patch or bump you can see. It answers one question: which of five '
-          'conditions does it look most like?',
+          s.startIntro,
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300, height: 1.5, color: p.muted),
         ),
         const SizedBox(height: 18),
         _Choice(
           icon: Icons.center_focus_strong_outlined,
-          title: 'A rash, spot, patch or bump I can see',
-          subtitle: 'Take a close-up photo of it next.',
+          title: s.somethingVisible,
+          subtitle: s.somethingVisibleSub,
           highlighted: true,
           onTap: _camera,
         ),
         const SizedBox(height: 10),
         _Choice(
           icon: Icons.visibility_off_outlined,
-          title: 'Nothing visible',
-          subtitle: 'For example itching, pain, or I just want to check.',
+          title: s.nothingVisible,
+          subtitle: s.nothingVisibleSub,
           onTap: () => setState(() => _nothingVisible = true),
         ),
       ],
@@ -68,18 +69,20 @@ class _StartScreenState extends State<StartScreen> {
 
   Widget _cannotCheck(BuildContext context) {
     final p = context.palette;
+    final s = context.s;
     final t = Theme.of(context).textTheme;
+    // Centered, like the home screen (2026-11-30).
     return ListView(
       key: const ValueKey('cannot'),
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
       children: [
-        const Align(alignment: Alignment.centerLeft, child: Sparkle(size: 48, style: SparkleStyle.outline)),
-        const SizedBox(height: 16),
-        Text('Lumis can only check skin changes you can see', style: t.headlineSmall),
+        const Center(child: Sparkle(size: 52, style: SparkleStyle.outline)),
+        const SizedBox(height: 18),
+        Text(s.onlyVisible, style: t.headlineSmall, textAlign: TextAlign.center),
         const SizedBox(height: 10),
         Text(
-          'Lumis always picks the closest of five conditions, even for normal skin. So it cannot tell you that your '
-          'skin is healthy. It also cannot check itching or pain.',
+          s.onlyVisibleBody,
+          textAlign: TextAlign.center,
           style: t.bodyLarge?.copyWith(color: p.body),
         ),
         const SizedBox(height: 14),
@@ -87,23 +90,24 @@ class _StartScreenState extends State<StartScreen> {
           tone: PanelTone.nebula,
           padding: const EdgeInsets.all(16),
           child: Text(
-            'If something bothers you, like itching that will not go away, pain, or a lump you can feel, see a doctor.',
+            s.onlyVisibleDoctor,
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, height: 1.5, color: p.nebulaText),
           ),
         ),
         const SizedBox(height: 10),
-        Text('If a spot or rash appears later, come back and check it with Lumis.', style: t.bodyMedium),
+        Text(s.comeBackLater, style: t.bodyMedium, textAlign: TextAlign.center),
         const SizedBox(height: 24),
         LumisButton(
-          label: 'Find a dermatologist',
+          label: s.findDermatologist,
           icon: Icons.place_outlined,
           onPressed: () =>
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ClinicsScreen())),
         ),
         const SizedBox(height: 10),
-        LumisButton.secondary(label: 'I can see something after all', onPressed: _camera),
+        LumisButton.secondary(label: s.seeSomethingAfterAll, onPressed: _camera),
         const SizedBox(height: 6),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Back to home')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.backToHome)),
       ],
     );
   }

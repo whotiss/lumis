@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 
 import '../api.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../report_pdf.dart';
 import '../sparkle.dart';
@@ -61,18 +61,22 @@ class _ResultScreenState extends State<ResultScreen> {
       } on ApiException {
         model = null; // the PDF says the test results were not available
       }
-      final bytes = await buildDoctorReport(s: widget.screening, photo: await _photo, model: model);
+      // The doctor's PDF is always in English (it is written for a clinician, and its wording was checked in
+      // English), so in Malay or Chinese the same screening is fetched again in English for it.
+      final english =
+          api.language == 'en' ? widget.screening : await api.screening(widget.screening.id, lang: 'en');
+      final bytes = await buildDoctorReport(s: english, photo: await _photo, model: model);
       await Printing.sharePdf(bytes: bytes, filename: 'lumis-screening-${widget.screening.id}.pdf');
     } catch (_) {
-      if (mounted) showMessage(context, 'The PDF could not be made. Please try again.');
+      if (mounted) showMessage(context, context.s.pdfFailed);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
   }
 
   Future<void> _delete() async {
-    final ok = await confirm(context,
-        title: 'Delete this screening?', body: 'The result and its photo are deleted for good.', action: 'Delete');
+    final tr = context.s;
+    final ok = await confirm(context, title: tr.deleteScreeningQ, body: tr.deleteScreeningBody, action: tr.delete);
     if (!ok) return;
     try {
       await widget.onDelete!();
@@ -87,16 +91,17 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   Widget build(BuildContext context) {
     final s = widget.screening;
+    final tr = context.s;
     final p = context.palette;
     final t = Theme.of(context).textTheme;
     final e = s.explanation;
     final (name, otherNames) = s.nameParts;
     const gap = SizedBox(height: 14);
-    final when = DateFormat('d MMM yyyy, h:mm a').format(s.createdAt);
+    final when = tr.dateTime(s.createdAt);
     return Scaffold(
-      appBar: lumisAppBar(context, label: widget.fromHistory ? when : 'Your result', actions: [
+      appBar: lumisAppBar(context, label: widget.fromHistory ? when : tr.yourResult, actions: [
         if (widget.onDelete != null)
-          SquareIconButton(icon: Icons.delete_outline_rounded, tooltip: 'Delete this screening', onPressed: _delete),
+          SquareIconButton(icon: Icons.delete_outline_rounded, tooltip: tr.deleteScreening, onPressed: _delete),
       ]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
@@ -114,7 +119,7 @@ class _ResultScreenState extends State<ResultScreen> {
                       padding: const EdgeInsets.only(right: 14),
                       child: Semantics(
                         image: true,
-                        label: 'Your photo',
+                        label: tr.yourPhoto,
                         child: Container(
                           width: 76,
                           height: 76,
@@ -129,7 +134,7 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SectionLabel(s.conditionName == null ? 'Result' : 'Possible match'),
+                SectionLabel(s.conditionName == null ? tr.result : tr.possibleMatch),
                 const SizedBox(height: 4),
                 Text(name, style: t.headlineSmall),
                 if (otherNames != null)
@@ -141,7 +146,7 @@ class _ResultScreenState extends State<ResultScreen> {
           Panel(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const SectionLabel('How sure Lumis is'),
+              SectionLabel(tr.howSure),
               const SizedBox(height: 12),
               ConfidenceScale(band: s.band, label: s.bandLabel),
               const SizedBox(height: 12),
@@ -154,21 +159,25 @@ class _ResultScreenState extends State<ResultScreen> {
           Panel(
             raised: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const SectionLabel('What Lumis suggests'),
+              SectionLabel(tr.whatSuggests),
               const SizedBox(height: 10),
               Text(s.advice, style: t.bodyLarge),
               const SizedBox(height: 14),
               if (s.showClinics) ...[
                 LumisButton(
-                    label: 'Find a dermatologist near you', icon: Icons.place_outlined, onPressed: _clinics, height: 50),
+                    label: tr.findDermatologistNear, icon: Icons.place_outlined, onPressed: _clinics, height: 50),
                 const SizedBox(height: 10),
               ],
               LumisButton.secondary(
-                label: 'Share with a doctor (PDF)',
+                label: tr.sharePdf,
                 icon: Icons.ios_share_rounded,
                 busy: _sharing,
                 onPressed: _share,
               ),
+              if (!tr.isEnglish) ...[
+                const SizedBox(height: 6),
+                Text(tr.pdfEnglish, textAlign: TextAlign.center, style: t.bodySmall),
+              ],
             ]),
           ),
           if (e?.inYourPhoto != null) ...[
@@ -180,9 +189,9 @@ class _ResultScreenState extends State<ResultScreen> {
             Panel(
               padding: EdgeInsets.zero,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (e.whatItIs.isNotEmpty) _Part('About', e.whatItIs),
-                _Part('Common signs', e.commonSigns),
-                _Part('What you can do', e.whatToDo, last: true),
+                if (e.whatItIs.isNotEmpty) _Part(tr.about, e.whatItIs),
+                _Part(tr.commonSigns, e.commonSigns),
+                _Part(tr.whatYouCanDo, e.whatToDo, last: true),
               ]),
             ),
           ],
@@ -192,17 +201,17 @@ class _ResultScreenState extends State<ResultScreen> {
           ],
           if (!s.showClinics) ...[
             gap,
-            LumisButton.secondary(label: 'Find a dermatologist', icon: Icons.place_outlined, onPressed: _clinics),
+            LumisButton.secondary(label: tr.findDermatologist, icon: Icons.place_outlined, onPressed: _clinics),
           ],
           const SizedBox(height: 18),
           Text(
-            'Screened $when with model ${s.modelVersion}.'
-            '${e?.inYourPhoto != null ? ' "In your photo" was written by Claude (Anthropic) from your photo.' : ''}',
+            '${tr.screenedWith(when, s.modelVersion)}'
+            '${e?.inYourPhoto != null ? ' ${tr.writtenByClaude}' : ''}',
             style: t.bodySmall,
           ),
           if (!widget.fromHistory) ...[
             const SizedBox(height: 16),
-            LumisButton.secondary(label: 'Done', onPressed: () => Navigator.pop(context)),
+            LumisButton.secondary(label: tr.done, onPressed: () => Navigator.pop(context)),
           ],
         ],
       ),
@@ -251,8 +260,8 @@ class _InYourPhoto extends StatelessWidget {
     final cut = text.trimRight().lastIndexOf(RegExp(r'[.!?]\s+(?=\S)'));
     final (seen, fit) = cut > 0 ? (text.substring(0, cut + 1), text.substring(cut + 1).trim()) : (text, null);
     return InfoCard(
-      title: 'In your photo',
-      trailing: Text('Described by Claude', style: TextStyle(fontSize: 11, color: p.faint)),
+      title: context.s.inYourPhoto,
+      trailing: Text(context.s.describedByClaude, style: TextStyle(fontSize: 11, color: p.faint)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(seen, style: t.bodyMedium),
         if (fit != null) ...[
@@ -292,7 +301,8 @@ class _Answers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    String yn(bool? v) => v == null ? 'Not answered' : (v ? 'Yes' : 'No');
+    final s = context.s;
+    String yn(bool? v) => v == null ? s.notAnswered : (v ? s.yes : s.no);
     Widget item(String q, String a) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(q, style: TextStyle(fontSize: 12, color: p.faint)),
@@ -302,12 +312,12 @@ class _Answers extends StatelessWidget {
         );
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const SectionLabel('Your answers'),
+        SectionLabel(s.yourAnswers),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          item('How long', SymptomDetails.durationLabels[d.duration] ?? 'Not answered'),
-          item('Itchy', yn(d.itchy)),
-          item('Changing', yn(d.changing)),
+          item(s.answerHowLong, s.duration(d.duration)),
+          item(s.answerItchy, yn(d.itchy)),
+          item(s.answerChanging, yn(d.changing)),
         ]),
       ]),
     );

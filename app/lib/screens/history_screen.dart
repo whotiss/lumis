@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../api.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../sparkle.dart';
 import '../theme.dart';
@@ -50,13 +50,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final items = _items;
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'History'),
+      appBar: lumisAppBar(context, title: context.s.history),
       body: _error != null
           ? ErrorView(message: _error!, onRetry: _load)
           : items == null
               ? const Center(child: Sparkle(size: 56, animate: true))
               : items.isEmpty
-                  ? const ErrorView(message: 'No screenings yet. Your results will appear here.')
+                  ? ErrorView(message: context.s.noScreenings)
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView.separated(
@@ -96,7 +96,7 @@ class _HistoryTile extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.nameParts.$1, style: Theme.of(context).textTheme.titleMedium),
-            Text('${DateFormat('d MMM yyyy').format(s.createdAt)} · ${s.bandLabel}',
+            Text(s.conditionName == null ? context.s.date(s.createdAt) : '${context.s.date(s.createdAt)} · ${s.bandLabel}',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, color: p.muted)),
           ]),
         ),

@@ -245,8 +245,11 @@ ThemeData lumisTheme([Brightness brightness = Brightness.light]) {
     chipTheme: ChipThemeData(
       color: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? (p.isDark ? p.buttonBottom : p.accent) : p.cardTop),
-      labelStyle: WidgetStateTextStyle.resolveWith(
-          (s) => b(13, height: 1.2, color: s.contains(WidgetState.selected) ? p.onButton : p.ink)),
+      // The chip resolves only the label's color by state, not a whole state-dependent text style: with
+      // WidgetStateTextStyle the label got no color at all and was drawn white, so unselected chips (white
+      // background) looked empty (fixed 2026-11-30).
+      labelStyle: b(13, height: 1.2).copyWith(
+          color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? p.onButton : p.ink)),
       side: WidgetStateBorderSide.resolveWith((s) => BorderSide(
           color: s.contains(WidgetState.selected) ? (p.isDark ? p.buttonBottom : p.accent) : p.border)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),

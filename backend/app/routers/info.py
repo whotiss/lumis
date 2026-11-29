@@ -6,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..consent import LANGUAGES, consent_document
-from ..deps import get_db, get_settings
+from ..deps import get_db, get_lang, get_settings
+from ..i18n import condition_text
 from ..models import Condition
 from ..schemas import ConditionOut, ConsentOut, ModelInfoOut
 
@@ -37,15 +38,16 @@ def model_info(request: Request):
 
 
 @router.get("/conditions", response_model=list[ConditionOut])
-def conditions(db: Session = Depends(get_db)):
-    return [ConditionOut.model_validate(c, from_attributes=True)
+def conditions(db: Session = Depends(get_db), lang: str = Depends(get_lang)):
+    """The five conditions, in the person's language (English order, so the list does not jump between languages)."""
+    return [ConditionOut(id=c.id, urgency_default=c.urgency_default, **condition_text(c, lang))
             for c in db.scalars(select(Condition).order_by(Condition.name))]
 
 
 @router.get("/consent", response_model=ConsentOut)
 def consent(lang: str = "en", settings=Depends(get_settings)):
     """The consent screen (NFR4, PDPA): shown before registering, and again whenever its version changes.
-    `lang` is "en" or "ms" (Bahasa Malaysia); both must be offered."""
+    `lang` is "en", "ms" (Bahasa Malaysia, which with English must be offered) or "zh" (Simplified Chinese)."""
     if lang not in LANGUAGES:
         raise HTTPException(422, f"lang must be one of {list(LANGUAGES)}")
     return consent_document(lang, settings.contact_email or "the Lumis project team")

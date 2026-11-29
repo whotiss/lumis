@@ -52,7 +52,7 @@ class ConsentSectionOut(BaseModel):
 
 class ConsentOut(BaseModel):
     version: str
-    language: Literal["en", "ms"]
+    language: Literal["en", "ms", "zh"]
     title: str
     sections: list[ConsentSectionOut]
     items: list[ConsentItemOut]

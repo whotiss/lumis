@@ -56,7 +56,7 @@ secrets live in Secret Manager. Useful scripts:
 | DELETE /screenings/{id} | Delete a screening and its photo | FR10 |
 | GET /conditions | Reference information for the five conditions | FR8 |
 | GET /model, GET /health | Model version and test results; health check | NFR7 |
-| GET /consent?lang=en or ms | Consent text to show before registering (versioned; English and Malay) | NFR4 |
+| GET /consent?lang=en, ms or zh | Consent text to show before registering (versioned; English, Malay and Chinese) | NFR4 |
 | POST /me/consent/accept | Agree to a new consent version; screenings are refused until then | NFR4 |
 | GET /clinics | Every dermatology place in the Klang Valley directory, A to Z (filter with `?type=`) | FR6 |
 | POST /clinics/nearby | The nearest places to a location, with straight-line distance; the location is not stored or logged | FR6 |
@@ -64,3 +64,12 @@ secrets live in Secret Manager. Useful scripts:
 The clinic directory is `app/data/clinics.json`; how it was made and how to update it is in `docs/clinic_directory.md`.
 
 All result wording lives in `app/wording.py`, so screening-aid positioning (NFR8) is enforced in one place.
+
+**Languages (2026-11-30):** every answer comes in English, Bahasa Melayu or Simplified Chinese, chosen by `?lang=`
+or the app's `Accept-Language` header (`app/i18n.py`; anything else gets English). That covers result wording, band
+labels, photo-check messages, the disclaimers, error messages, the condition information
+(`app/data/conditions_i18n.json`), clinic access notes and the consent text. Wording is made when a screening is read,
+not stored, so History follows a change of language. Claude's "In your photo" description stays in English: it was
+checked for accuracy and reading level in English only (notebook 22). The Malay and Chinese were drafted for the project
+and need checking by fluent speakers before real users see them. The consent text is version `2026-11-30` (Chinese
+added), so everyone agrees once more on their next screening.

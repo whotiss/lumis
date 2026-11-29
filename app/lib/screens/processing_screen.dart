@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../api.dart';
 import '../auth_state.dart';
 import '../config.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../sparkle.dart';
 import '../theme.dart';
@@ -115,8 +116,9 @@ class _ProcessingScreenState extends State<ProcessingScreen> with SingleTickerPr
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
+    final s = context.s;
     if (_error != null) {
-      return Scaffold(appBar: lumisAppBar(context, label: 'Analyzing'), body: ErrorView(message: _error!.message, onRetry: _retry));
+      return Scaffold(appBar: lumisAppBar(context, label: s.analyzing), body: ErrorView(message: _error!.message, onRetry: _retry));
     }
     final received = _sent >= 1 || _done;
     final comparing = received && !_done && _waited < 0.6;
@@ -126,46 +128,57 @@ class _ProcessingScreenState extends State<ProcessingScreen> with SingleTickerPr
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
           child: Column(children: [
-            const SectionLabel('Analyzing'),
+            SectionLabel(s.analyzing),
+            // Fits any phone (2026-11-30: it overflowed on smaller Android phones, more so in Malay): the ring shrinks
+            // on short screens, and if it still does not fit, this part scrolls instead of overflowing.
             Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Semantics(
-                  label: 'Analyzing your photo',
-                  value: '${(_progress * 100).round()} percent',
-                  child: SizedBox.square(
-                    dimension: 220,
-                    child: CustomPaint(
-                      painter: _RingPainter(progress: _progress, palette: p),
-                      child: const Center(child: Sparkle(size: 140, animate: true, period: Duration(milliseconds: 2400))),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 26),
-                Text('Analyzing your photo', style: t.headlineMedium, textAlign: TextAlign.center),
-                const SizedBox(height: 8),
-                Text(
-                  _slow
-                      ? 'Taking longer than usual. The server may be starting up; the first check after a quiet '
-                          'period can take up to a minute.'
-                      : 'Usually takes about 5 seconds',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300, height: 1.5, color: p.muted),
-                ),
-                const SizedBox(height: 24),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
-                  child: Panel(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(children: [
-                      _Step(received ? 'Photo received' : 'Sending your photo', done: received, active: !received),
-                      const SizedBox(height: 12),
-                      _Step('Comparing with 5 conditions', done: _done || writing, active: comparing),
-                      const SizedBox(height: 12),
-                      _Step('Writing your result', done: _done, active: writing),
+              child: LayoutBuilder(builder: (context, box) {
+                final ring = (box.maxHeight * 0.38).clamp(130.0, 220.0);
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Semantics(
+                        label: s.analyzingPhoto,
+                        value: s.percent((_progress * 100).round()),
+                        child: SizedBox.square(
+                          dimension: ring,
+                          child: CustomPaint(
+                            painter: _RingPainter(progress: _progress, palette: p),
+                            // About half the ring, so the stronger glow (2026-11-30) stays inside it.
+                            child: Center(
+                              child: Sparkle(
+                                  size: ring * 0.51, animate: true, period: const Duration(milliseconds: 2400)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: ring < 200 ? 18 : 26),
+                      Text(s.analyzingPhoto, style: t.headlineMedium, textAlign: TextAlign.center),
+                      const SizedBox(height: 8),
+                      Text(
+                        _slow ? s.slow : s.usuallyFive,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300, height: 1.5, color: p.muted),
+                      ),
+                      const SizedBox(height: 24),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: Panel(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(children: [
+                            _Step(received ? s.received : s.sending, done: received, active: !received),
+                            const SizedBox(height: 12),
+                            _Step(s.comparing, done: _done || writing, active: comparing),
+                            const SizedBox(height: 12),
+                            _Step(s.writing, done: _done, active: writing),
+                          ]),
+                        ),
+                      ),
                     ]),
                   ),
-                ),
-              ]),
+                );
+              }),
             ),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
@@ -173,7 +186,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> with SingleTickerPr
             ),
             const SizedBox(height: 14),
             Text(
-              'Keep the app open. Your photo is sent securely and is not kept unless you chose that in Settings.',
+              s.keepOpen,
               textAlign: TextAlign.center,
               style: t.bodySmall,
             ),
@@ -259,26 +272,27 @@ class PhotoProblemScreen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final p = context.palette;
     return Scaffold(
-      appBar: lumisAppBar(context, label: 'Photo check'),
+      appBar: lumisAppBar(context, label: context.s.photoCheck),
+      // Centered, like the home screen (2026-11-30).
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
         children: [
-          const Align(alignment: Alignment.centerLeft, child: Sparkle(size: 52, style: SparkleStyle.outline)),
-          const SizedBox(height: 18),
-          Text(problem.headline, style: t.headlineMedium),
+          const Center(child: Sparkle(size: 56, style: SparkleStyle.outline)),
+          const SizedBox(height: 20),
+          Text(problem.headline, style: t.headlineMedium, textAlign: TextAlign.center),
           const SizedBox(height: 10),
-          Text(problem.advice, style: t.bodyLarge?.copyWith(color: p.body)),
+          Text(problem.advice, style: t.bodyLarge?.copyWith(color: p.body), textAlign: TextAlign.center),
           const SizedBox(height: 20),
           if (problem.disclaimer.isNotEmpty) DisclaimerBanner(problem.disclaimer),
           const SizedBox(height: 26),
           LumisButton(
-            label: 'Take another photo',
+            label: context.s.takeAnother,
             icon: Icons.photo_camera_outlined,
             onPressed: () =>
                 Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const CaptureScreen())),
           ),
           const SizedBox(height: 10),
-          LumisButton.secondary(label: 'Back to home', onPressed: () => Navigator.pop(context)),
+          LumisButton.secondary(label: context.s.backToHome, onPressed: () => Navigator.pop(context)),
         ],
       ),
     );

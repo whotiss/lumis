@@ -2,8 +2,9 @@
 library;
 
 /// "Fungal skin infection (tinea or ringworm)" → ("Fungal skin infection", "Tinea or ringworm").
+/// Chinese names use full-width brackets: "痤疮（暗疮）" → ("痤疮", "暗疮").
 (String, String?) splitConditionName(String name) {
-  final m = RegExp(r'^(.*?)\s*\((.+)\)\s*$').firstMatch(name);
+  final m = RegExp(r'^(.*?)\s*[(（](.+)[)）]\s*$').firstMatch(name);
   if (m == null) return (name, null);
   final other = m.group(2)!;
   return (m.group(1)!, other[0].toUpperCase() + other.substring(1));
@@ -95,6 +96,7 @@ class SymptomDetails {
         changing: j['changing'] as bool?,
       );
 
+  /// English, for the doctor's PDF. The app's own screens use S.duration (l10n.dart).
   static const durationLabels = {
     'under_1_week': 'Less than a week',
     '1_to_4_weeks': '1 to 4 weeks',
@@ -174,7 +176,8 @@ class Screening {
 
   /// "Fungal skin infection (tinea or ringworm)" → ("Fungal skin infection", "Tinea or ringworm"), so the
   /// result can show the plain name large and the other names under it.
-  (String, String?) get nameParts => splitConditionName(conditionName ?? 'Inconclusive');
+  /// An inconclusive result names no condition, so it shows the band ("Inconclusive", in the person's language).
+  (String, String?) get nameParts => splitConditionName(conditionName ?? bandLabel);
 
   factory Screening.fromJson(Map<String, dynamic> j) {
     final condition = j['condition'] as Map<String, dynamic>?;
@@ -278,6 +281,7 @@ class Clinic {
   final double? lon;
   final double? distanceKm;
 
+  /// English, for the doctor's PDF and tests. The app's own screens use S.clinicType (l10n.dart).
   static const typeLabels = {
     'government_hospital': 'Government hospital',
     'university_hospital': 'University hospital',

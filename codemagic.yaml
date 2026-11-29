@@ -18,6 +18,7 @@ workflows:
       - name: Check the iOS settings are in place
         script: |
           grep -q NSCameraUsageDescription ios/Runner/Info.plist || { echo "Run python tool/patch_ios.py and commit"; exit 1; }
+          grep -q CFBundleLocalizations ios/Runner/Info.plist || { echo "Run python tool/patch_ios.py again (languages) and commit"; exit 1; }
       - name: Install CocoaPods dependencies
         script: cd ios && pod install
       - name: Build without code signing

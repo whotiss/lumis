@@ -5,11 +5,13 @@ import '../api.dart';
 import '../app_settings.dart';
 import '../auth_state.dart';
 import '../config.dart';
+import '../l10n.dart';
+import '../language_picker.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'consent_screen.dart';
 
-/// Appearance, consent choices, account and deletion in one place (FR10, NFR4).
+/// Appearance, language, consent choices, account and deletion in one place (FR10, NFR4).
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -32,11 +34,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _deleteAccount() async {
-    final ok = await confirm(context,
-        title: 'Delete your account?',
-        body: 'Your account, every screening and every stored photo are deleted for good. '
-            'This also withdraws your consent. It cannot be undone.',
-        action: 'Delete everything');
+    final s = context.s;
+    final ok = await confirm(context, title: s.deleteAccountQ, body: s.deleteAccountBody, action: s.deleteEverything);
     if (!ok || !mounted) return;
     final auth = context.read<AuthState>();
     final navigator = Navigator.of(context);
@@ -54,73 +53,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (user == null) return const Scaffold(body: SizedBox.shrink());
     final p = context.palette;
     final t = Theme.of(context).textTheme;
+    final s = context.s;
     const gap = SizedBox(height: 22);
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'Settings'),
+      appBar: lumisAppBar(context, title: s.settings),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
           children: [
-            const SectionLabel('Appearance'),
+            SectionLabel(s.appearance),
             const SizedBox(height: 10),
             SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-                ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
-                ButtonSegment(value: ThemeMode.system, label: Text('Match phone')),
+              segments: [
+                ButtonSegment(value: ThemeMode.light, label: Text(s.light)),
+                ButtonSegment(value: ThemeMode.dark, label: Text(s.dark)),
+                ButtonSegment(value: ThemeMode.system, label: Text(s.matchPhone)),
               ],
               selected: {settings.themeMode},
-              onSelectionChanged: (s) => settings.setThemeMode(s.first),
+              onSelectionChanged: (chosen) => settings.setThemeMode(chosen.first),
             ),
             gap,
-            const SectionLabel('Privacy'),
+            SectionLabel(s.language),
+            const SizedBox(height: 10),
+            const Panel(padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2), child: LanguageOptions()),
+            const SizedBox(height: 8),
+            Text(s.languageNote, style: t.bodySmall),
+            gap,
+            SectionLabel(s.privacy),
             const SizedBox(height: 10),
             _Group(children: [
               _SwitchRow(
-                title: 'Keep my photos',
-                subtitle: 'See your photos in your history. Off: photos are analyzed and not kept.',
+                title: s.keepPhotos,
+                subtitle: s.keepPhotosSub,
                 value: user.consentStorage,
                 onChanged: (v) => _run(() => auth.updateConsent(storage: v)),
               ),
               _SwitchRow(
-                title: 'Use my location for clinics',
-                subtitle: 'Only to sort clinics by distance. Never stored.',
+                title: s.useLocationClinics,
+                subtitle: s.useLocationClinicsSub,
                 value: user.consentLocation,
                 onChanged: (v) => _run(() => auth.updateConsent(location: v)),
               ),
               _LinkRow(
-                title: 'Read the consent text',
-                subtitle: 'You agreed to version ${user.consentVersion ?? '-'}',
+                title: s.readConsent,
+                subtitle: s.agreedVersion(user.consentVersion ?? '-'),
                 onTap: () => Navigator.push(
                     context, MaterialPageRoute(builder: (_) => const ConsentScreen(mode: ConsentMode.view))),
               ),
             ]),
             gap,
-            const SectionLabel('Account'),
+            SectionLabel(s.account),
             const SizedBox(height: 10),
             _Group(children: [
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Signed in as', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, color: p.muted)),
+                  Text(s.signedInAs, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, color: p.muted)),
                   Text(user.email, style: t.titleSmall),
                 ]),
               ),
               _LinkRow(
-                title: 'Log out',
+                title: s.logOut,
                 onTap: () {
                   auth.logout();
                   Navigator.of(context).popUntil((r) => r.isFirst);
                 },
               ),
-              _LinkRow(title: 'Delete my account', danger: true, onTap: _deleteAccount),
+              _LinkRow(title: s.deleteAccount, danger: true, onTap: _deleteAccount),
             ]),
             gap,
             Text(
-              'Lumis is a final-year student project at Sunway University and a screening aid, not a medical '
-              'device. To ask for a copy of your data, see the contact in the consent text.\nServer: $apiBaseUrl',
+              '${s.settingsFooter}\nServer: $apiBaseUrl',
               style: t.bodySmall,
             ),
           ],

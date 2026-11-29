@@ -5,11 +5,14 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import sessionmaker
 
 from .config import Settings, get_settings
 from .db import Base, add_missing_columns, make_engine
+from .i18n import lang_from, message
 from .clinics import Directory
 from .ml.claude_check import ClaudeCheckConfig, ClaudeChecker
 from .ml.predictor import LumisPredictor
@@ -67,6 +70,20 @@ def create_app(settings: Settings | None = None, predictor=None, claude_checker=
 
     app = FastAPI(title="Lumis API", version="0.1.0", lifespan=lifespan,
                   description="Skin condition screening aid. Results are screening indications, not diagnoses.")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def localized_errors(request: Request, exc: StarletteHTTPException):
+        """Error messages in the person's language (app/i18n.py). Photo-check messages are already written in it."""
+        lang = lang_from(request.query_params.get("lang"), request.headers.get("accept-language"))
+        detail = exc.detail
+        if lang != "en" and isinstance(detail, str):
+            detail = message(detail, lang)
+        elif lang != "en" and isinstance(detail, dict) and isinstance(detail.get("message"), str):
+            detail = {**detail, "message": message(detail["message"], lang)}
+        if detail is not exc.detail:
+            exc = StarletteHTTPException(exc.status_code, detail, headers=exc.headers)
+        return await http_exception_handler(request, exc)
+
     app.include_router(info.router)
     app.include_router(auth.router)
     app.include_router(screenings.router)

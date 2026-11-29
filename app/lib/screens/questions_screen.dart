@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -47,29 +48,28 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final s = context.s;
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'A few questions', actions: [
-        TextButton(onPressed: () => _go(const SymptomDetails()), child: const Text('Skip')),
+      appBar: lumisAppBar(context, title: s.aFewQuestions, actions: [
+        TextButton(onPressed: () => _go(const SymptomDetails()), child: Text(s.skip)),
       ]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          Text('Optional. Your answers are saved with the result, so you or a doctor can see them later. '
-              'They do not change what Lumis says about the photo.',
+          Text(s.questionsIntro,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300, height: 1.5, color: p.muted)),
           const SizedBox(height: 18),
-          _choices<String>('How long have you had it?',
-              [for (final e in SymptomDetails.durationLabels.entries) (e.value, e.key)], _duration,
+          _choices<String>(s.howLong, [for (final k in SymptomDetails.durationLabels.keys) (s.duration(k), k)], _duration,
               (v) => setState(() => _duration = v)),
           const SizedBox(height: 10),
-          _choices<bool>('Is it itchy?', const [('Yes', true), ('No', false)], _itchy,
+          _choices<bool>(s.isItchy, [(s.yes, true), (s.no, false)], _itchy,
               (v) => setState(() => _itchy = v)),
           const SizedBox(height: 10),
-          _choices<bool>('Has it changed or spread recently?', const [('Yes', true), ('No', false)], _changing,
+          _choices<bool>(s.isChanging, [(s.yes, true), (s.no, false)], _changing,
               (v) => setState(() => _changing = v)),
           const SizedBox(height: 22),
           LumisButton(
-            label: 'Check my photo',
+            label: s.checkMyPhoto,
             onPressed: () => _go(SymptomDetails(duration: _duration, itchy: _itchy, changing: _changing)),
           ),
         ],

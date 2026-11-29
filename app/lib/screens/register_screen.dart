@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../auth_state.dart';
+import '../l10n.dart';
 import '../widgets.dart';
 
-String? validateEmail(String? v) {
-  final s = (v ?? '').trim();
-  if (s.isEmpty) return 'Enter your email';
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'This does not look like an email address';
+String? validateEmail(String? v, [S s = const S('en')]) {
+  final email = (v ?? '').trim();
+  if (email.isEmpty) return s.enterEmail;
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return s.notAnEmail;
   return null;
 }
 
@@ -57,7 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'consent_outdated') {
-        showMessage(context, 'The consent text was just updated. Please read it again.');
+        showMessage(context, context.s.consentJustUpdated);
         Navigator.pop(context);
       } else {
         showMessage(context, e.message);
@@ -69,8 +70,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'Create your account'),
+      appBar: lumisAppBar(context, title: s.createYourAccount),
       body: Form(
         key: _form,
         child: ListView(
@@ -80,8 +82,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'Email'),
-              validator: validateEmail,
+              decoration: InputDecoration(labelText: s.email),
+              validator: (v) => validateEmail(v, s),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -89,21 +91,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
               obscureText: _hide,
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
-                labelText: 'Password',
-                helperText: 'At least 8 characters',
+                labelText: s.password,
+                helperText: s.passwordHelp,
                 suffixIcon: IconButton(
                   icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                   onPressed: () => setState(() => _hide = !_hide),
                 ),
               ),
-              validator: (v) => (v ?? '').length < 8 ? 'Use at least 8 characters' : null,
+              validator: (v) => (v ?? '').length < 8 ? s.passwordTooShort : null,
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _busy ? null : _submit,
               child: _busy
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Create account'),
+                  : Text(s.createAccount),
             ),
           ],
         ),

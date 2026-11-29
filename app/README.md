@@ -1,4 +1,4 @@
-# Lumis app (Flutter, Android)
+# Lumis app (Flutter, Android and iPhone)
 
 The phone app. It holds no clinical logic: every result sentence, band and explanation comes from the backend
 (`backend/app/wording.py`), so the screening-aid wording (NFR8) lives in one place.
@@ -14,6 +14,7 @@ flutter test
 ```
 
 `flutter create` adds the Android project around the existing `lib/` and `test/` (it does not overwrite them).
+After pulling changes that touch `pubspec.yaml`, run `flutter pub get`.
 `tool/patch_android.py` adds the camera, location and internet permissions, the app name and minSdk 24.
 
 ## Run
@@ -43,7 +44,9 @@ python tool/patch_ios.py
 ```
 
 Then commit and push. `patch_ios.py` adds the messages iOS shows when the app asks for the camera, photos or location
-(without them iOS closes the app) and the name "Lumis".
+(without them iOS closes the app), the name "Lumis" and the app's languages (`CFBundleLocalizations`: without it iOS
+only tells the app about English, so "Match phone" would never pick Malay or Chinese). It is safe to run again; the
+Codemagic build stops if either part is missing. The permission messages themselves stay in English.
 
 1. **Build:** sign in at codemagic.io with GitHub, add the `lumis` repository, choose `codemagic.yaml`, start the
    workflow **iOS for sideloading**. After about 10 to 15 minutes download `lumis-unsigned.ipa` from the build page.
@@ -57,7 +60,7 @@ Then commit and push. `patch_ios.py` adds the messages iOS shows when the app as
 | Screen | File | Requirement |
 |---|---|---|
 | Welcome (what Lumis is and is not) | `screens/welcome_screen.dart` | NFR8 |
-| Consent (English / Bahasa Malaysia, versioned, required boxes start unticked) | `screens/consent_screen.dart` | NFR4 |
+| Consent (English / Bahasa Melayu / Chinese, versioned, required boxes start unticked) | `screens/consent_screen.dart` | NFR4 |
 | Register, log in | `screens/register_screen.dart`, `login_screen.dart` | FR11 |
 | Home (one main action) | `screens/home_screen.dart` | |
 | What are you checking? (a visible change goes to the camera; "nothing visible" explains that Lumis cannot check it) | `screens/start_screen.dart` | NFR8 |
@@ -68,7 +71,23 @@ Then commit and push. `patch_ios.py` adds the messages iOS shows when the app as
 | Find a dermatologist (map, filters, call / directions / website, lower-cost option) | `screens/clinics_screen.dart` | FR6 |
 | History (review, delete) | `screens/history_screen.dart` | FR7, FR10 |
 | About the conditions | `screens/conditions_screen.dart` | FR8 |
-| Settings (light / dark / match phone, consents, log out, delete account) | `screens/settings_screen.dart` | FR10, NFR4 |
+| Settings (light / dark / match phone, language, consents, log out, delete account) | `screens/settings_screen.dart` | FR10, NFR4 |
+
+## Languages (2026-11-30)
+
+English, Bahasa Melayu and Simplified Chinese. The language button on the welcome screen and the Language section in
+Settings choose one; "Match phone" (the default) uses the phone's language if it is Malay or Chinese, otherwise
+English. The choice is kept on the phone (`app_settings.dart`).
+
+- **The app's own text** is in `lib/l10n.dart`: one line per sentence with all three languages side by side, so they
+  can be checked together. Screens use `context.s.<name>`. No code generation.
+- **The server's text** (results, condition information, photo checks, errors, consent) comes in the same language:
+  every request sends `Accept-Language` (`api.dart`).
+- **Stays in English:** Claude's "In your photo" description (checked in English only; the result labels it), and the
+  doctor's PDF (written for a clinician; the app fetches the screening in English for it).
+- **Chinese text** uses the phone's own font (the bundled fonts are Latin only), and section labels get tighter
+  spacing because Chinese has no capitals.
+- The Malay and Chinese were drafted for the project: **have fluent speakers check them** before real users see them.
 
 ## Look and feel ("follow the light", redesign 2026-11-18)
 
@@ -79,7 +98,9 @@ Then commit and push. `patch_ios.py` adds the messages iOS shows when the app as
   (SIL Open Font License, Latin only; Chinese text will use the phone's own font).
 - **The star** (`sparkle.dart`): a four-point star with a star-shaped glow that slowly brightens and dims. It also shows
   confidence: bright and glowing for High, faint for Low, an outline for Inconclusive. The animation stops when the
-  phone asks for reduced motion.
+  phone asks for reduced motion. The glow (three blurred stars, stronger since 2026-11-30) is painted outside the
+  star's box, reaching about 0.9 × its size from the center, so large stars need room around them and must not be
+  clipped. On Home the star sits centered above the main card's text.
 - **Confidence scale:** Inconclusive / Low / High. There is no "Moderate" step: on 2026-11-15 the moderate band was
   labeled "Low confidence" because those results were right only 31% of the time on phone photos.
 - **Analyzing screen:** "Photo received" is real progress (bytes sent). After that the server reports no progress, so
@@ -98,7 +119,8 @@ Then commit and push. `patch_ios.py` adds the messages iOS shows when the app as
 - **State:** Provider. `AuthState` (login, consent status) is the only shared state; screens load their own data.
 - **Login token:** Android encrypted storage (`flutter_secure_storage`), never plain preferences. An expired login
   returns the person to the welcome screen.
-- **Camera:** in-app camera with a square guide. The photo is cropped to the square (80% of the shorter side) and
+- **Camera:** in-app camera showing a square window on the middle of the picture, as wide as the screen allows,
+  with a square guide inside it. The photo is cropped to the square (80% of the shorter side) and
   scaled to at most 1280 px before upload, so what the person framed is what is analyzed and the upload stays small
   on mobile data. Gallery photos are sent whole (scaled to 1280 px).
 - **Location:** asked for only on the clinic screen, only if the person agreed to it, and sent in the request body
