@@ -31,7 +31,8 @@ def model_info(request: Request):
                         bands={"high_from": cfg.high_from, "refer_below": cfg.refer_below,
                                "never_high": cfg.cap_at_moderate,
                                "claude_check": request.app.state.claude_checker is not None,
-                               "claude_explains": request.app.state.claude_checker is not None},
+                               "claude_explains": request.app.state.claude_checker is not None,
+                               "change_note": bool(getattr(request.app.state.claude_checker, "change_note", False))},
                         test_results=test_results)
 
 

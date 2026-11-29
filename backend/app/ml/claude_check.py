@@ -13,12 +13,18 @@ Rules (declared 2026-11-17, before building; build plan, Phase 5):
     On the SCIN test cases Claude asked directly was right 55.4% of the time, Lumis v3 69.4%.
   - Claude can only make the advice more careful: no skin -> no result (as before); "not_typical" for Lumis's
     condition -> the advice recommends a doctor and shows clinics; no visible skin change (v3, only with change_gate
-    on) -> no result, "Lumis couldn't see a skin problem". The band is never changed.
+    on) -> no result, "Lumis couldn't see a skin problem"; no clear change ("no" or "unsure", only with change_note
+    on) -> the result is shown unchanged with the note "No clear skin change detected". The band is never changed.
   - The call starts when the photo arrives and runs while the model runs. The server waits for it at most
     CLAUDE_WAIT_SECONDS after the upload; if it is late, fails or its text does not pass the filter below, the
     result is shown with the general explanation only. Every outcome is recorded with the screening.
   - Question 1 is word for word the version validated in notebook 15 (skin gate). The surrounding prompt changed,
     so the gate should be re-checked on the notebook 15 sets.
+
+Notebook 22 (2026-11-29) left the change gate off: Claude called 71% of 31 healthy-skin photos normal, the rule
+needed 80%. Declared 2026-11-30, before notebook 23: a note instead of a stop (change_note()), switched on only if
+it appears on at most 5% of SCIN test photos (never used for a visible-change decision) and at least 95% of calls
+answer first time. A wrong note still shows the result and its advice; a wrong stop would hide it.
 
 History: until 2026-11-17 a third question asked which of the model's top two conditions the photo looked more like,
 and could lower the band. Notebook 15's pre-declared rule did not switch that part on, so it was removed.
@@ -214,13 +220,13 @@ def parse_response(response, classes: list[str], model: str) -> ClaudeVerdict:
 
 class ClaudeChecker:
     def __init__(self, api_key: str, model: str = DEFAULT_MODEL, timeout: float = 10.0, client=None,
-                 skin_gate: bool = True, change_gate: bool = False):
+                 skin_gate: bool = True, change_gate: bool = False, change_note: bool = False):
         if client is None:
             import anthropic
             # no retries: the server only waits a few seconds for Claude anyway
             client = anthropic.Anthropic(api_key=api_key, timeout=timeout, max_retries=0)
         self.client, self.model = client, model
-        self.skin_gate, self.change_gate = skin_gate, change_gate
+        self.skin_gate, self.change_gate, self.change_note = skin_gate, change_gate, change_note
 
     def check(self, rgb: np.ndarray, names: dict[str, str]) -> ClaudeVerdict:
         started = time.perf_counter()
@@ -249,11 +255,20 @@ def gate(verdict: ClaudeVerdict | None, skin_gate: bool = True, change_gate: boo
     return "ok"
 
 
+def change_note(claude: dict | None) -> bool:
+    """True if a result should carry the note "No clear skin change detected": Claude's part ran, it sees skin, and it
+    does not see a clear change ("no" or "unsure"). claude: a stored answer (ClaudeVerdict.to_dict()). The note never
+    stops or changes a result; whether it is shown at all is the change_note switch (notebook 23)."""
+    return bool(claude and claude.get("ok") and claude.get("skin_visible") is True
+                and claude.get("visible_change") in ("no", "unsure"))
+
+
 @dataclass(frozen=True)
 class ClaudeCheckConfig:
     skin_gate: bool = False          # notebook 15, section 3
     explain: bool = False            # Phase 5: describe the photo for the explanation
     change_gate: bool = False        # notebook 22: normal-looking skin gets no condition
+    change_note: bool = False        # notebook 23: no clear change -> the result carries a note
     model: str = DEFAULT_MODEL
 
     @property
@@ -267,4 +282,5 @@ class ClaudeCheckConfig:
             return cls()
         c = json.loads(p.read_text())
         return cls(skin_gate=bool(c.get("skin_gate", False)), explain=bool(c.get("explain", False)),
-                   change_gate=bool(c.get("change_gate", False)), model=c.get("model", DEFAULT_MODEL))
+                   change_gate=bool(c.get("change_gate", False)), change_note=bool(c.get("change_note", False)),
+                   model=c.get("model", DEFAULT_MODEL))

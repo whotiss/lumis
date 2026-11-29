@@ -31,9 +31,15 @@ const screeningJson = '''
    "what_to_do": "Keep the area clean and dry.", "photo_based": true}}
 ''';
 
-Screening sample({String band = 'high', bool explanation = true}) {
+Screening sample({String band = 'high', bool explanation = true, bool note = false}) {
   final j = jsonDecode(screeningJson) as Map<String, dynamic>;
   j['band'] = band;
+  if (note) {
+    j['photo_note'] = {
+      'headline': 'No clear skin change detected.',
+      'text': 'If your skin looks normal to you, this result may not apply. If you are worried about it, see a doctor.',
+    };
+  }
   if (band == 'refer') j['condition'] = null;
   if (!explanation) j['explanation'] = null;
   return Screening.fromJson(j);
@@ -162,6 +168,19 @@ void main() {
       expect(find.text('IN YOUR PHOTO'), findsNothing);
       expect(find.text('Inconclusive'), findsWidgets); // named as inconclusive, no condition
       expect(find.text('Find a dermatologist near you'), findsOneWidget);
+    });
+
+    testWidgets('the "no clear skin change" note is shown above an unchanged result', (tester) async {
+      await tester.pumpWidget(wrap(ResultScreen(screening: sample(note: true))));
+      expect(find.text('No clear skin change detected.'), findsOneWidget);
+      expect(find.text('Fungal skin infection'), findsOneWidget); // the result is still shown
+      await tester.pumpWidget(wrap(ResultScreen(screening: sample())));
+      expect(find.text('No clear skin change detected.'), findsNothing);
+    });
+
+    test('the doctor PDF builds with the note', () async {
+      final bytes = await buildDoctorReport(s: sample(note: true));
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     });
 
     testWidgets('confidence is shown as a three-step scale, never a percentage', (tester) async {

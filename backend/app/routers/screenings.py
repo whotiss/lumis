@@ -10,13 +10,13 @@ from sqlalchemy.orm import Session
 from ..config import Settings
 from ..deps import current_user, get_claude_checker, get_db, get_predictor, get_settings, get_storage
 from ..consent import CONSENT_VERSION
-from ..ml.claude_check import ClaudeVerdict, gate, late
+from ..ml.claude_check import ClaudeVerdict, change_note, gate, late
 from .auth import has_current_consent
 from ..ml.predictor import UnsupportedImageError, decode_image
 from ..models import Condition, Screening, User, as_utc
-from ..schemas import ConditionRef, ExplanationOut, ScreeningOut, SymptomDetails
+from ..schemas import ConditionRef, ExplanationOut, PhotoNoteOut, ScreeningOut, SymptomDetails
 from ..storage import ImageStorage
-from ..wording import BAND_LABELS, DISCLAIMER, PHOTO_CHECK_TEXT, explanation, photo_fit, result_text
+from ..wording import BAND_LABELS, CHANGE_NOTE, DISCLAIMER, PHOTO_CHECK_TEXT, explanation, photo_fit, result_text
 
 router = APIRouter(prefix="/screenings", tags=["screenings"])
 log = logging.getLogger("lumis.screenings")
@@ -36,7 +36,10 @@ def to_out(s: Screening) -> ScreeningOut:
         show_clinics=text.show_clinics, disclaimer=DISCLAIMER,
         symptom_details=SymptomDetails(**s.symptom_details) if s.symptom_details else None,
         image_available=s.image_reference is not None, model_version=s.model_version,
-        explanation=ExplanationOut(**exp.__dict__) if exp else None)
+        explanation=ExplanationOut(**exp.__dict__) if exp else None,
+        # decided when the screening was made (switch and answer), so history shows what the person saw
+        photo_note=PhotoNoteOut(**CHANGE_NOTE) if text.show_condition and (s.claude_check or {}).get("change_note")
+        else None)
 
 
 def _own_screening(screening_id: int, user: User, db: Session) -> Screening:
@@ -121,6 +124,8 @@ def create_screening(
                                 headers=timing_header or None)
 
     claude_record = verdict.to_dict() if verdict else None
+    if claude_record is not None:
+        claude_record["change_note"] = bool(getattr(claude, "change_note", False)) and change_note(claude_record)
     text = result_text(band, condition.name, condition.urgency_default, photo_fit(condition.id, claude_record))
     reference = storage.save(user.id, data) if user.consent_storage else None
     s = Screening(user_id=user.id, image_reference=reference,
