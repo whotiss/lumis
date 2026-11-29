@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'sparkle.dart';
 import 'theme.dart';
 
@@ -49,7 +50,8 @@ class Panel extends StatelessWidget {
 
 enum PanelTone { paper, nebula }
 
-/// Small spaced capitals above a section ("IN YOUR PHOTO").
+/// Small spaced capitals above a section ("IN YOUR PHOTO"). Chinese has no capitals and wide letter spacing
+/// breaks up its characters, so it gets slightly larger, tighter text instead.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key, this.trailing});
   final String text;
@@ -57,8 +59,10 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cjk = context.s.lang == 'zh';
     final label = Text(text.toUpperCase(),
-        style: TextStyle(fontSize: 11, letterSpacing: 2, color: context.palette.muted, height: 1.2));
+        style: TextStyle(
+            fontSize: cjk ? 12 : 11, letterSpacing: cjk ? 1 : 2, color: context.palette.muted, height: 1.2));
     if (trailing == null) return Semantics(header: true, child: label);
     return Row(children: [Expanded(child: Semantics(header: true, child: label)), trailing!]);
   }
@@ -189,7 +193,7 @@ PreferredSizeWidget lumisAppBar(BuildContext context,
     title: Row(children: [
       if (canPop) ...[
         SquareIconButton(
-            icon: Icons.chevron_left_rounded, tooltip: 'Back', onPressed: () => Navigator.of(context).maybePop()),
+            icon: Icons.chevron_left_rounded, tooltip: context.s.back, onPressed: () => Navigator.of(context).maybePop()),
         const SizedBox(width: 12),
       ],
       Expanded(
@@ -251,18 +255,16 @@ class ConfidenceScale extends StatelessWidget {
   final String label; // the server's wording, read by screen readers
 
   static int stepFor(String band) => switch (band) { 'high' => 2, 'moderate' => 1, _ => 0 };
-  static const _steps = [
-    ('Inconclusive', SparkleStyle.outline),
-    ('Low', SparkleStyle.low),
-    ('High', SparkleStyle.bright),
-  ];
+  static const _styles = [SparkleStyle.outline, SparkleStyle.low, SparkleStyle.bright];
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final s = context.s;
+    final names = [s.inconclusive, s.low, s.high];
     final active = stepFor(band);
     return Semantics(
-      label: 'Confidence: $label',
+      label: s.confidence(label),
       excludeSemantics: true,
       child: Row(children: [
         for (var i = 0; i < 3; i++) ...[
@@ -276,13 +278,21 @@ class ConfidenceScale extends StatelessWidget {
                 border: Border.all(color: i == active ? (p.isDark ? p.buttonBottom : p.accent) : Colors.transparent),
               ),
               child: Column(children: [
-                Opacity(opacity: i == active ? 1 : 0.5, child: Sparkle(size: 26, style: _steps[i].$2)),
+                Opacity(opacity: i == active ? 1 : 0.5, child: Sparkle(size: 26, style: _styles[i])),
                 const SizedBox(height: 6),
-                Text(_steps[i].$1,
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: i == active ? FontWeight.w500 : FontWeight.w400,
-                        color: i == active ? p.ink : p.starOutline)),
+                // One line, shrunk a little if it has to: on narrow phones or with larger system text,
+                // "Inconclusive" was breaking mid-word and sitting off center under its star.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(names[i],
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: i == active ? FontWeight.w500 : FontWeight.w400,
+                          color: i == active ? p.ink : p.starOutline)),
+                ),
               ]),
             ),
           ),
@@ -334,7 +344,7 @@ class ErrorView extends StatelessWidget {
             const SizedBox(height: 18),
             SizedBox(
               width: 200,
-              child: LumisButton.secondary(label: 'Try again', icon: Icons.refresh_rounded, onPressed: onRetry),
+              child: LumisButton.secondary(label: context.s.tryAgain, icon: Icons.refresh_rounded, onPressed: onRetry),
             ),
           ],
         ]),
@@ -353,7 +363,7 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
       title: Text(title),
       content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.s.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
           onPressed: () => Navigator.pop(c, true),

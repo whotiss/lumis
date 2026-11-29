@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from .config import Settings
+from .i18n import lang_from
 from .models import User
 from .security import read_token
 from .storage import ImageStorage
@@ -42,3 +43,8 @@ def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please log in again.",
                             headers={"WWW-Authenticate": "Bearer"})
     return user
+
+
+def get_lang(request: Request) -> str:
+    """The person's language: ?lang= if given, else the app's Accept-Language header (app/i18n.py)."""
+    return lang_from(request.query_params.get("lang"), request.headers.get("accept-language"))

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../sparkle.dart';
 import '../theme.dart';
@@ -43,7 +44,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
   Widget build(BuildContext context) {
     final items = _items;
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'About the conditions'),
+      appBar: lumisAppBar(context, title: context.s.aboutConditions),
       body: _error != null
           ? ErrorView(message: _error!, onRetry: _load)
           : items == null
@@ -71,8 +72,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
                       const SizedBox(height: 10),
                     ],
                     const SizedBox(height: 8),
-                    Text('Lumis only screens for these five conditions. Many other skin conditions look similar, '
-                        'so see a doctor if you are unsure.',
+                    Text(context.s.onlyFive,
                         style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
@@ -96,18 +96,18 @@ class ConditionDetailScreen extends StatelessWidget {
           Text(c.category, style: Theme.of(context).textTheme.titleSmall),
           gap,
           if (c.about != null) ...[
-            InfoCard(title: 'What it is', icon: Icons.menu_book_outlined, child: Text(c.about!)),
+            InfoCard(title: context.s.whatItIs, icon: Icons.menu_book_outlined, child: Text(c.about!)),
             gap,
           ],
-          InfoCard(title: 'Common signs', icon: Icons.checklist_outlined, child: Text(c.typicalPresentation)),
+          InfoCard(title: context.s.commonSigns, icon: Icons.checklist_outlined, child: Text(c.typicalPresentation)),
           gap,
-          InfoCard(title: 'What you can do', icon: Icons.healing_outlined, child: Text(c.generalGuidance)),
+          InfoCard(title: context.s.whatYouCanDo, icon: Icons.healing_outlined, child: Text(c.generalGuidance)),
           gap,
           if (c.urgencyDefault == 'see_doctor') ...[
-            const DisclaimerBanner('This condition needs a doctor to confirm and treat it.'),
+            DisclaimerBanner(context.s.needsDoctor),
             gap,
           ],
-          Text('General information, not medical advice for you.', style: Theme.of(context).textTheme.bodySmall),
+          Text(context.s.generalInfo, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );

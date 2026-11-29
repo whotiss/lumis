@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
+import '../language_picker.dart';
 import '../sparkle.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -14,6 +16,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
+    final s = context.s;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -23,11 +26,13 @@ class WelcomeScreen extends StatelessWidget {
               constraints: BoxConstraints(minHeight: box.maxHeight - 52),
               child: IntrinsicHeight(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const SizedBox(height: 40),
+                  // Language first, so someone who does not read English can switch before anything else.
+                  const Align(alignment: Alignment.centerRight, child: LanguageButton()),
+                  const SizedBox(height: 24),
                   Expanded(
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Sparkle(size: 170, animate: true),
-                      const SizedBox(height: 26),
+                      const Sparkle(size: 150, animate: true),
+                      const SizedBox(height: 34),
                       Semantics(
                         header: true,
                         label: 'Lumis',
@@ -48,8 +53,7 @@ class WelcomeScreen extends StatelessWidget {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 310),
                         child: Text(
-                          'A skin screening aid for Malaysia. Take a photo, see which of five common conditions it '
-                          'looks most like, and find a dermatologist near you.',
+                          s.welcomeIntro,
                           textAlign: TextAlign.center,
                           style: t.bodyLarge?.copyWith(color: p.body),
                         ),
@@ -58,8 +62,7 @@ class WelcomeScreen extends StatelessWidget {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 300),
                         child: Text(
-                          'Lumis is a screening aid, not a diagnosis. It can be wrong. Only a doctor can diagnose a '
-                          'skin condition.',
+                          s.welcomeDisclaimer,
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, height: 1.5, color: p.faint),
                         ),
@@ -68,13 +71,13 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
                   LumisButton(
-                    label: 'Get started',
+                    label: s.getStarted,
                     onPressed: () => Navigator.push(
                         context, MaterialPageRoute(builder: (_) => const ConsentScreen(mode: ConsentMode.register))),
                   ),
                   const SizedBox(height: 10),
                   LumisButton.secondary(
-                    label: 'I already have an account',
+                    label: s.haveAccount,
                     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
                   ),
                 ]),

@@ -1,16 +1,23 @@
 // Tests that need no server and no phone: the API's JSON is read correctly, and the result screen shows what the
 // server sent, including the screening-aid statement. Run with: flutter test
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lumis/api.dart';
+import 'package:lumis/config.dart';
+import 'package:lumis/l10n.dart';
 import 'package:lumis/models.dart';
 import 'package:lumis/report_pdf.dart';
+import 'package:lumis/screens/processing_screen.dart';
+import 'package:lumis/screens/questions_screen.dart';
 import 'package:lumis/screens/result_screen.dart';
+import 'package:lumis/screens/register_screen.dart' show validateEmail;
 import 'package:lumis/screens/start_screen.dart';
 import 'package:lumis/theme.dart';
 import 'package:lumis/widgets.dart';
@@ -46,9 +53,16 @@ Screening sample({String band = 'high', bool explanation = true, bool note = fal
   return Screening.fromJson(j);
 }
 
-Widget wrap(Widget child, {Api? api}) => Provider<Api>.value(
+Widget wrap(Widget child, {Api? api, String? lang}) => Provider<Api>.value(
       value: api ?? Api(client: MockClient((_) async => http.Response('', 500))),
-      child: MaterialApp(theme: lumisTheme(Brightness.light), home: child),
+      child: MaterialApp(
+        theme: lumisTheme(Brightness.light),
+        // set up like LumisApp, so a language can be forced
+        locale: lang == null ? null : Locale(lang),
+        supportedLocales: [for (final l in S.languages) Locale(l)],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: child,
+      ),
     );
 
 void main() {
@@ -212,6 +226,9 @@ void main() {
       expect(splitConditionName('Fungal skin infection (tinea or ringworm)'),
           ('Fungal skin infection', 'Tinea or ringworm'));
       expect(splitConditionName('Acne'), ('Acne', null));
+      expect(splitConditionName('Jangkitan kulat kulit (tinea atau kurap)'),
+          ('Jangkitan kulat kulit', 'Tinea atau kurap'));
+      expect(splitConditionName('痤疮（暗疮）'), ('痤疮', '暗疮')); // full-width brackets
     });
   });
 
@@ -226,6 +243,119 @@ void main() {
       for (var i = 1; i < progress.length; i++) {
         expect(progress[i], greaterThanOrEqualTo(progress[i - 1]));
       }
+    });
+  });
+
+  group('languages (2026-11-30)', () {
+    test('every language has its own text, and anything else falls back to English', () {
+      for (final l in ['ms', 'zh']) {
+        final s = S(l);
+        expect(s.startScreening, isNot(const S('en').startScreening));
+        expect(s.whatChecking, isNot(const S('en').whatChecking));
+        expect(s.duration('1_to_4_weeks'), isNot(const S('en').duration('1_to_4_weeks')));
+        expect(s.clinicType('private_hospital'), isNot('Private hospital'));
+      }
+      expect(const S('fr').startScreening, 'Start a screening');
+      expect(const S('en').pdfEnglish, isEmpty); // the PDF note only shows in Malay and Chinese
+      expect(S.names.keys, S.languages);
+    });
+
+    test('every request says which language the app is in', () async {
+      final seen = <String?>[];
+      final api = Api(client: MockClient((r) async {
+        seen.add(r.headers['Accept-Language']);
+        return r.url.path.endsWith('/login')
+            ? http.Response('{"access_token": "t"}', 200)
+            : http.Response(screeningJson, 200);
+      }))
+        ..language = 'zh';
+      await api.login('a@b.co', 'password'); // before there is a token, too
+      api.token = 't';
+      await api.createScreening(Uint8List(10), const SymptomDetails());
+      expect(seen, ['zh', 'zh']);
+    });
+
+    test('the doctor PDF can ask for a screening in English', () async {
+      late Uri url;
+      final api = Api(client: MockClient((r) async {
+        url = r.url;
+        return http.Response(screeningJson, 200);
+      }))
+        ..language = 'ms';
+      await api.screening(7, lang: 'en');
+      expect(url.path, endsWith('/screenings/7'));
+      expect(url.queryParameters['lang'], 'en');
+    });
+
+    test('messages made on the phone follow the language too', () async {
+      final api = Api(client: MockClient((_) async => throw http.ClientException('no network')))..language = 'ms';
+      await expectLater(
+          api.conditions(), throwsA(isA<ApiException>().having((e) => e.message, 'message', const S('ms').offline)));
+      expect(validateEmail('not-an-email', const S('zh')), const S('zh').notAnEmail);
+      expect(validateEmail('a@b.co'), isNull);
+    });
+
+    testWidgets('the start screen in Malay', (tester) async {
+      await tester.pumpWidget(wrap(const StartScreen(), lang: 'ms'));
+      await tester.pumpAndSettle();
+      expect(find.text(const S('ms').whatChecking), findsOneWidget);
+      expect(find.text(const S('ms').somethingVisible), findsOneWidget);
+      expect(find.text('What are you checking?'), findsNothing);
+    });
+
+    testWidgets('a result in Chinese keeps the server text and labels Claude\'s English description',
+        (tester) async {
+      await tester.pumpWidget(wrap(ResultScreen(screening: sample()), lang: 'zh'));
+      await tester.pumpAndSettle();
+      expect(find.text(const S('zh').possibleMatch), findsOneWidget);
+      expect(find.text(const S('zh').high), findsOneWidget); // the confidence scale
+      expect(find.text(const S('zh').pdfEnglish), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(const S('zh').describedByClaude), 200);
+      expect(find.text(const S('zh').describedByClaude), findsOneWidget);
+    });
+  });
+
+  group('small phones (2026-11-30)', () {
+    testWidgets('the analyzing screen never overflows, even in Malay with the slow notice', (tester) async {
+      tester.view.physicalSize = const Size(320, 568); // the smallest phones in use
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final never = Completer<http.Response>(); // the server never answers, so the screen stays on "Analyzing"
+      final api = Api(client: MockClient((_) => never.future));
+      await tester.pumpWidget(
+          wrap(ProcessingScreen(photo: Uint8List(10), details: const SymptomDetails()), api: api, lang: 'ms'));
+      await tester.pump(slowNotice);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text(const S('ms').slow), findsOneWidget);
+      expect(tester.takeException(), isNull); // an overflow is reported as an exception
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(screeningTimeout); // the request's timeout fires after the screen has gone
+    });
+
+    testWidgets('answer chips show their text (unselected chips were blank until 2026-11-30)', (tester) async {
+      await tester.pumpWidget(wrap(QuestionsScreen(photo: Uint8List(1))));
+      final style = tester
+          .widget<DefaultTextStyle>(
+              find.ancestor(of: find.text('Less than a week'), matching: find.byType(DefaultTextStyle)).first)
+          .style;
+      expect(style.color, isNotNull);
+      expect(style.color!.computeLuminance(), lessThan(0.5)); // dark text on the light chip
+    });
+
+    testWidgets('confidence labels stay on one line under their star', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(wrap(const Scaffold(
+        body: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(1.3)), // larger system text
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 37), child: ConfidenceScale(band: 'refer', label: 'x')),
+        ),
+      )));
+      final label = tester.getSize(find.text('Inconclusive'));
+      expect(label.height, lessThan(13 * 1.3 * 2)); // one line, not broken mid-word
+      expect(tester.takeException(), isNull);
     });
   });
 

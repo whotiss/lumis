@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 
+import 'l10n.dart';
+
 /// What the live camera check thinks of the current view. Only light and movement are checked: both can be
 /// measured reliably from the preview. Focus is not, because healthy-looking skin has little texture and would
 /// often be called blurry.
@@ -15,10 +17,10 @@ class LiveCheck {
   bool get good => light == LightLevel.ok && steady;
 
   /// The one hint to show above the frame, or null when everything is fine.
-  String? get hint => switch (light) {
-        LightLevel.dark => 'A bit dark. Move to brighter light.',
-        LightLevel.bright => 'Too bright. Avoid direct sun or flash glare.',
-        LightLevel.ok => steady ? null : 'Hold the phone still.',
+  String? hint(S s) => switch (light) {
+        LightLevel.dark => s.hintDark,
+        LightLevel.bright => s.hintBright,
+        LightLevel.ok => steady ? null : s.hintMoving,
       };
 }
 

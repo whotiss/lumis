@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../auth_state.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../sparkle.dart';
 import '../theme.dart';
@@ -24,13 +25,13 @@ class ClinicsScreen extends StatefulWidget {
 }
 
 /// Filter buttons, in the order shown. null = all kinds.
-const _filters = <(String?, String)>[
-  (null, 'All'),
-  ('government_hospital', 'Government'),
-  ('private_hospital', 'Private hospitals'),
-  ('specialist_clinic', 'Skin clinics'),
-  ('university_hospital', 'University'),
-];
+List<(String?, String)> _filters(S s) => [
+      (null, s.all),
+      ('government_hospital', s.government),
+      ('private_hospital', s.privateHospitals),
+      ('specialist_clinic', s.skinClinics),
+      ('university_hospital', s.university),
+    ];
 
 class _ClinicsScreenState extends State<ClinicsScreen> {
   ClinicList? _list;
@@ -39,81 +40,97 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
   bool _byDistance = false;
   LatLng? _me;
   String? _type;
+  bool _locating = false; // finding the phone's location to sort by distance
 
   @override
   void initState() {
     super.initState();
-    final user = context.read<AuthState>().user;
-    if (user?.consentLocation ?? false) {
-      _loadNearby();
-    } else {
-      _loadAll();
-    }
+    // The A to Z list straight away; with location on, it is re-sorted by distance once the phone knows where it
+    // is. Before 2026-11-30 the screen waited for the location first and stayed empty for up to 15 seconds indoors.
+    _loadAll();
+    if (context.read<AuthState>().user?.consentLocation ?? false) _loadNearby();
   }
 
-  Future<void> _loadAll({String? note}) async {
+  Future<void> _loadAll() async {
     if (!mounted) return;
-    setState(() {
-      _error = null;
-      _note = note;
-    });
+    setState(() => _error = null);
     try {
       final list = await context.read<Api>().clinics();
-      if (mounted) {
-        setState(() {
-          _list = list;
-          _byDistance = false;
-          _me = null;
-        });
-      }
+      if (mounted && !_byDistance) setState(() => _list = list); // a distance-sorted list may have come first
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted && _list == null) setState(() => _error = e.message);
     }
   }
 
+  /// Re-sorts the list by distance. The A to Z list stays on screen meanwhile, with the button showing progress.
   Future<void> _loadNearby() async {
     final api = context.read<Api>();
+    // Not context.s: this runs from initState, where the language (an inherited widget) can't be read yet.
+    final s = S(api.language);
     setState(() {
-      _error = null;
-      _list = null;
+      _locating = true;
+      _note = null;
     });
-    final Position position;
+    Position? position;
+    String? problem;
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        return await _loadAll(note: 'Location is turned off on your phone, so the list is A to Z.');
+        problem = s.locationOff;
+      } else {
+        var permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+          problem = s.locationDenied;
+        } else {
+          // Where the phone last was, if that is recent: instant. Otherwise a quick, rough fix from Wi-Fi and the
+          // mobile network, which is plenty to sort clinics by kilometres (GPS indoors can take 15 seconds or fail).
+          final last = await Geolocator.getLastKnownPosition();
+          position = last != null && DateTime.now().difference(last.timestamp) < const Duration(hours: 1)
+              ? last
+              : await Geolocator.getCurrentPosition(
+                  locationSettings:
+                      const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 10)),
+                );
+        }
       }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        return await _loadAll(note: 'Lumis was not allowed to use your location, so the list is A to Z.');
-      }
-      position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 15)),
-      );
     } catch (_) {
-      return _loadAll(note: 'Your location could not be found, so the list is A to Z.');
+      problem = s.locationFailed;
     }
+    if (position == null) {
+      if (mounted) {
+        setState(() {
+          _locating = false;
+          _note = problem ?? s.locationFailed;
+        });
+      }
+      return;
+    }
+    final here = LatLng(position.latitude, position.longitude);
     try {
-      final list = await api.nearbyClinics(position.latitude, position.longitude, limit: 30);
+      final list = await api.nearbyClinics(here.latitude, here.longitude, limit: 30);
       if (mounted) {
         setState(() {
           _list = list;
           _byDistance = true;
-          _me = LatLng(position.latitude, position.longitude);
+          _me = here;
           _note = null;
+          _error = null;
+          _locating = false;
         });
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        setState(() {
+          _locating = false;
+          _note = e.message;
+        });
+      }
     }
   }
 
   Future<void> _askForLocation() async {
-    final ok = await confirm(context,
-        title: 'Use your location?',
-        body: 'Lumis uses your location only to sort clinics by distance. It is not stored. '
-            'You can turn this off in Settings.',
-        action: 'Use my location');
+    final s = context.s;
+    final ok = await confirm(context, title: s.useLocationQ, body: s.useLocationBody, action: s.useMyLocation);
     if (!ok || !mounted) return;
     try {
       await context.read<AuthState>().updateConsent(location: true);
@@ -127,6 +144,7 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
   Widget build(BuildContext context) {
     final list = _list;
     final p = context.palette;
+    final s = context.s;
     final shown = list?.clinics.where((c) => _type == null || c.type == _type).toList() ?? <Clinic>[];
 
     // With everything shown and sorted by distance: the three nearest, then the nearest government hospital
@@ -141,10 +159,8 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
 
     return Scaffold(
       appBar: lumisAppBar(context,
-          title: _byDistance ? 'Dermatologists near you' : 'Dermatologists',
-          subtitle: list == null
-              ? null
-              : '${list.clinics.length} places in the Klang Valley${_byDistance ? ', nearest first' : ', A to Z'}'),
+          title: _byDistance ? s.dermatologistsNearYou : s.dermatologists,
+          subtitle: list == null ? null : s.placesCount(list.clinics.length, _byDistance)),
       body: _error != null
           ? ErrorView(message: _error!, onRetry: _byDistance ? _loadNearby : _loadAll)
           : list == null
@@ -153,8 +169,7 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
                   children: [
                     if (list.outsideCoverage) ...[
-                      const DisclaimerBanner('You seem to be outside the Klang Valley, which is all this list covers. '
-                          'For other states, see the Persatuan Dermatologi Malaysia directory at dermatology.org.my.'),
+                      DisclaimerBanner(s.outsideCoverage),
                       const SizedBox(height: 12),
                     ],
                     _MapPreview(
@@ -173,8 +188,9 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
                           child: Text(_note!, style: TextStyle(fontSize: 13, color: p.muted)),
                         ),
                       LumisButton.secondary(
-                        label: 'Sort by distance from me',
+                        label: s.sortByDistance,
                         icon: Icons.my_location_rounded,
+                        busy: _locating,
                         onPressed: (context.read<AuthState>().user?.consentLocation ?? false)
                             ? _loadNearby
                             : _askForLocation,
@@ -185,7 +201,7 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
                       scrollDirection: Axis.horizontal,
                       clipBehavior: Clip.none,
                       child: Row(children: [
-                        for (final (value, label) in _filters)
+                        for (final (value, label) in _filters(s))
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
@@ -200,26 +216,22 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
                     for (final c in nearest) ...[_ClinicCard(c), const SizedBox(height: 10)],
                     if (lowerCost != null) ...[
                       const SizedBox(height: 6),
-                      const SectionLabel('Lower-cost option'),
+                      SectionLabel(s.lowerCost),
                       const SizedBox(height: 10),
                       _ClinicCard(lowerCost, highlight: true),
                       const SizedBox(height: 16),
-                      const SectionLabel('More places'),
+                      SectionLabel(s.morePlaces),
                       const SizedBox(height: 10),
                       for (final c in rest) ...[_ClinicCard(c), const SizedBox(height: 10)],
                     ],
                     if (shown.isEmpty)
                       Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text('No places of this kind.', textAlign: TextAlign.center, style: TextStyle(color: p.muted)),
+                        child: Text(s.noPlaces, textAlign: TextAlign.center, style: TextStyle(color: p.muted)),
                       ),
                     const SizedBox(height: 8),
                     Text(
-                      'Places where a dermatologist practises, from the Persatuan Dermatologi Malaysia directory '
-                      '(checked ${list.checked}). Lumis does not rank or recommend any of them. '
-                      '${_byDistance ? 'Distances are in a straight line, not by road. Your location is only used to '
-                          'sort this list and is never stored. ' : ''}Call before you go, as hours and doctors change. '
-                      '${list.attribution}.',
+                      s.clinicsFooter(list.checked, _byDistance, list.attribution),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -299,7 +311,7 @@ class _MapPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Semantics(
-      label: 'Map of the places in the list',
+      label: context.s.mapLabel,
       child: Container(
         height: 210,
         decoration: BoxDecoration(
@@ -316,7 +328,7 @@ class _MapPreview extends StatelessWidget {
               children: [_tiles(p), MarkerLayer(markers: _markers(clinics, me, p))],
             ),
             if (me != null)
-              Positioned(left: 10, top: 10, child: _MapChip(child: Text('You are here', style: TextStyle(fontSize: 12, color: p.ink)))),
+              Positioned(left: 10, top: 10, child: _MapChip(child: Text(context.s.youAreHere, style: TextStyle(fontSize: 12, color: p.ink)))),
             Positioned(
               left: 10,
               bottom: 8,
@@ -334,7 +346,7 @@ class _MapPreview extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.open_in_full_rounded, size: 14, color: p.ink),
                       const SizedBox(width: 6),
-                      Text('Full map', style: TextStyle(fontSize: 13, color: p.ink)),
+                      Text(context.s.fullMap, style: TextStyle(fontSize: 13, color: p.ink)),
                     ]),
                   ),
                 ),
@@ -376,7 +388,7 @@ class _FullMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'Map'),
+      appBar: lumisAppBar(context, title: context.s.map),
       body: FlutterMap(
         options: _mapOptions(clinics, me, interactive: true),
         children: [
@@ -399,16 +411,9 @@ class _ClinicCard extends StatelessWidget {
   final Clinic c;
   final bool highlight;
 
-  static const _shortTypes = {
-    'government_hospital': 'Government hospital',
-    'university_hospital': 'University hospital',
-    'private_hospital': 'Private hospital',
-    'specialist_clinic': 'Skin specialist clinic',
-  };
-
   Future<void> _open(BuildContext context, Uri uri) async {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && context.mounted) {
-      showMessage(context, 'Could not open $uri');
+      showMessage(context, context.s.couldNotOpen('$uri'));
     }
   }
 
@@ -430,24 +435,25 @@ class _ClinicCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
+    final s = context.s;
     final needsReferral = c.type == 'government_hospital' || c.type == 'university_hospital';
     final buttons = <Widget>[
       if (c.phone != null)
         _SmallButton(
-          label: 'Call',
+          label: s.callLabel,
           icon: Icons.call_outlined,
           style: highlight ? _SmallStyle.outline : _SmallStyle.primary,
           onTap: () => _open(context, Uri(scheme: 'tel', path: c.phone!.replaceAll(RegExp(r'[^0-9+]'), ''))),
         ),
       _SmallButton(
-        label: 'Directions',
+        label: s.directions,
         icon: Icons.near_me_outlined,
         style: highlight ? _SmallStyle.outline : _SmallStyle.soft,
         onTap: () => _open(context, _directions),
       ),
       if (c.website != null)
         _SmallButton(
-          label: 'Website',
+          label: s.website,
           icon: Icons.language_rounded,
           style: _SmallStyle.outline,
           onTap: () => _open(context, Uri.parse(c.website!)),
@@ -461,7 +467,7 @@ class _ClinicCard extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(c.name, style: t.titleMedium),
-              Text('${_shortTypes[c.type] ?? c.typeLabel} · ${c.city}',
+              Text('${s.clinicType(c.type)} · ${c.city}',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w300, color: p.muted)),
             ]),
           ),
@@ -476,7 +482,7 @@ class _ClinicCard extends StatelessWidget {
         ]),
         if (c.childrenOnly) ...[
           const SizedBox(height: 8),
-          Text('Children only', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: p.accent)),
+          Text(s.childrenOnly, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: p.accent)),
         ],
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -541,11 +547,14 @@ class _SmallButton extends StatelessWidget {
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(icon, size: 15, color: fg),
                 const SizedBox(width: 6),
+                // Shrinks a little rather than cutting the word ("Directi..." on a 360-wide phone, 2026-11-30).
                 Flexible(
-                  child: ExcludeSemantics(
-                    child: Text(label,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: fg)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ExcludeSemantics(
+                      child: Text(label,
+                          maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: fg)),
+                    ),
                   ),
                 ),
               ]),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../auth_state.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../sparkle.dart';
 import '../widgets.dart';
@@ -14,7 +15,8 @@ enum ConsentMode {
   view, // read only, from Settings
 }
 
-/// The consent text from the server, in English or Bahasa Malaysia (PDPA: both must be offered).
+/// The consent text from the server, in English, Bahasa Melayu or Chinese (PDPA: English and Malay must be
+/// offered; Chinese added 2026-11-30). It opens in the app's language.
 /// Required boxes start unticked; nothing is implied by using the app (NFR4).
 class ConsentScreen extends StatefulWidget {
   const ConsentScreen({super.key, required this.mode});
@@ -25,7 +27,7 @@ class ConsentScreen extends StatefulWidget {
 }
 
 class _ConsentScreenState extends State<ConsentScreen> {
-  String _lang = 'en';
+  late String _lang;
   ConsentDocument? _doc;
   String? _error;
   final Map<String, bool> _ticked = {};
@@ -34,6 +36,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
   @override
   void initState() {
     super.initState();
+    _lang = context.read<Api>().language;
     final user = context.read<AuthState>().user;
     if (widget.mode == ConsentMode.update && user != null) {
       _ticked['storage'] = user.consentStorage; // keep the person's current choices
@@ -86,13 +89,14 @@ class _ConsentScreenState extends State<ConsentScreen> {
     final doc = _doc;
     final t = Theme.of(context).textTheme;
     final view = widget.mode == ConsentMode.view;
+    final s = context.s;
     return Scaffold(
       appBar: lumisAppBar(
         context,
-        title: widget.mode == ConsentMode.update ? 'Updated terms' : 'Your consent',
+        title: widget.mode == ConsentMode.update ? s.updatedTerms : s.yourConsent,
         actions: [
           if (widget.mode == ConsentMode.update)
-            TextButton(onPressed: () => context.read<AuthState>().logout(), child: const Text('Log out')),
+            TextButton(onPressed: () => context.read<AuthState>().logout(), child: Text(s.logOut)),
         ],
       ),
       body: _error != null
@@ -103,14 +107,16 @@ class _ConsentScreenState extends State<ConsentScreen> {
                   padding: const EdgeInsets.all(20),
                   children: [
                     SegmentedButton<String>(
+                      showSelectedIcon: false,
                       segments: const [
                         ButtonSegment(value: 'en', label: Text('English')),
-                        ButtonSegment(value: 'ms', label: Text('Bahasa Malaysia')),
+                        ButtonSegment(value: 'ms', label: Text('Melayu')),
+                        ButtonSegment(value: 'zh', label: Text('中文')),
                       ],
                       selected: {_lang},
-                      onSelectionChanged: (s) {
+                      onSelectionChanged: (chosen) {
                         setState(() {
-                          _lang = s.first;
+                          _lang = chosen.first;
                           _doc = null;
                         });
                         _load();
@@ -118,19 +124,18 @@ class _ConsentScreenState extends State<ConsentScreen> {
                     ),
                     const SizedBox(height: 20),
                     if (widget.mode == ConsentMode.update) ...[
-                      const DisclaimerBanner('The consent text has changed since you last agreed. Please read it '
-                          'and agree again before your next screening. Your history stays available either way.'),
+                      DisclaimerBanner(s.consentChanged),
                       const SizedBox(height: 16),
                     ],
                     Text(doc.title, style: t.headlineSmall),
                     const SizedBox(height: 12),
-                    for (final s in doc.sections) ...[
-                      Text(s.heading, style: t.titleMedium),
+                    for (final sec in doc.sections) ...[
+                      Text(sec.heading, style: t.titleMedium),
                       const SizedBox(height: 4),
-                      Text(s.body, style: t.bodyMedium?.copyWith(height: 1.45)),
+                      Text(sec.body, style: t.bodyMedium?.copyWith(height: 1.45)),
                       const SizedBox(height: 16),
                     ],
-                    Text('Version ${doc.version}', style: t.bodySmall),
+                    Text(s.version(doc.version), style: t.bodySmall),
                     if (!view) ...[
                       const Divider(height: 32),
                       for (final item in doc.items)
@@ -140,14 +145,14 @@ class _ConsentScreenState extends State<ConsentScreen> {
                           value: _ticked[item.id] ?? false,
                           onChanged: (v) => setState(() => _ticked[item.id] = v ?? false),
                           title: Text(item.label),
-                          subtitle: Text(item.required ? 'Required' : 'Optional, you can change this later'),
+                          subtitle: Text(item.required ? s.requiredLabel : s.optional),
                         ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _canContinue && !_busy ? _continue : null,
                         child: _busy
                             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(widget.mode == ConsentMode.register ? 'Continue' : 'I agree'),
+                            : Text(widget.mode == ConsentMode.register ? s.continueLabel : s.iAgree),
                       ),
                     ],
                   ],

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'api.dart';
 import 'app_settings.dart';
 import 'auth_state.dart';
+import 'l10n.dart';
 import 'screens/consent_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -36,6 +38,16 @@ class LumisApp extends StatelessWidget {
       theme: lumisTheme(Brightness.light),
       darkTheme: lumisTheme(Brightness.dark),
       themeMode: settings.themeMode,
+      // English, Bahasa Melayu and Simplified Chinese. With no choice made, Flutter picks the phone's language if
+      // it is one of these (any Malay or Chinese variant), otherwise English.
+      locale: settings.language == null ? null : Locale(settings.language!),
+      supportedLocales: [for (final l in S.languages) Locale(l)],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) {
+        // Keep the server's answers in the same language as the screens.
+        context.read<Api>().language = S.of(context).lang;
+        return child!;
+      },
       home: const AuthGate(),
     );
   }
@@ -54,7 +66,7 @@ class AuthGate extends StatelessWidget {
       AuthStatus.needsConsent => const ConsentScreen(mode: ConsentMode.update),
       AuthStatus.ready => const HomeScreen(),
       AuthStatus.error => Scaffold(
-          body: ErrorView(message: auth.errorMessage ?? 'Something went wrong.', onRetry: auth.start),
+          body: ErrorView(message: auth.errorMessage ?? context.s.somethingWrong, onRetry: auth.start),
         ),
     };
   }

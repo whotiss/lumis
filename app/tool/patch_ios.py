@@ -3,7 +3,9 @@
     python tool/patch_ios.py
 
 - ios/Runner/Info.plist: the app name "Lumis" and the messages iOS shows when the app asks for the camera, the photo
-  library or the location (without them iOS closes the app the moment it asks).
+  library or the location (without them iOS closes the app the moment it asks), and the app's languages: English,
+  Malay and Simplified Chinese (without CFBundleLocalizations iOS tells the app only about English, so "Match phone"
+  would never pick Malay or Chinese). The permission messages themselves stay in English.
 - ios/Podfile: iOS 13 or later, which the camera, location and secure storage plugins support.
 """
 import plistlib
@@ -25,12 +27,15 @@ plist.update({
     "NSLocationWhenInUseUsageDescription": "Lumis uses your location only to sort dermatology clinics by distance. "
                                            "It is not stored.",
     "NSMicrophoneUsageDescription": "Lumis does not record sound. The camera asks for this permission by default.",
+    "CFBundleLocalizations": ["en", "ms", "zh-Hans"],
+    "CFBundleDevelopmentRegion": "en",
 })
 schemes = set(plist.get("LSApplicationQueriesSchemes", [])) | {"tel", "https"}
 plist["LSApplicationQueriesSchemes"] = sorted(schemes)
 with info.open("wb") as f:
     plistlib.dump(plist, f)
-print("Info.plist: app name Lumis, camera / photo library / location messages, tel and https links")
+print("Info.plist: app name Lumis, camera / photo library / location messages, tel and https links, "
+      "languages en / ms / zh-Hans")
 
 podfile = ios / "Podfile"
 if podfile.exists():

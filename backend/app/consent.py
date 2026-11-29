@@ -1,4 +1,5 @@
-"""What users agree to before using Lumis, in English and Malay. The app shows this text; it holds no copy.
+"""What users agree to before using Lumis, in English, Malay and Simplified Chinese. The app shows this text; it
+holds no copy.
 
 Why it is written this way (Malaysia's Personal Data Protection Act 2010, as amended in 2024):
   - Health information is "sensitive personal data", which needs the person's EXPLICIT consent: a required
@@ -15,8 +16,8 @@ to agree again before their next screening. tests/test_consent.py fails if the t
 """
 from __future__ import annotations
 
-CONSENT_VERSION = "2026-11-17.2"     # .2: Claude also describes the photo (Phase 5)
-LANGUAGES = ("en", "ms")
+CONSENT_VERSION = "2026-11-30"       # Simplified Chinese added (the English and Malay text did not change)
+LANGUAGES = ("en", "ms", "zh")
 
 _TEXT = {
     "en": {
@@ -111,6 +112,41 @@ _TEXT = {
             "adult": "Saya berumur 18 tahun atau lebih.",
             "storage": "Simpan foto saya supaya saya boleh melihatnya dalam sejarah saya.",
             "location": "Gunakan lokasi saya untuk mencari klinik berdekatan.",
+        },
+    },
+    # Drafted by Claude for the project (2026-11-30); to be checked by a fluent Chinese speaker before real users see it.
+    "zh": {
+        "title": "使用 Lumis 之前",
+        "sections": [
+            {"heading": "Lumis 是什么",
+             "body": "Lumis 是一个筛查辅助工具，是双威大学（Sunway University）的毕业班学生项目。它使用人工智能，建议一张"
+                     "照片最像五种皮肤病中的哪一种（痤疮、湿疹、银屑病、疥疮和真菌感染）。它不是医学诊断，也不能代替医生。"
+                     "它可能会出错，尤其是当照片和它学习过的照片不同时。Lumis 仅供 18 岁及以上人士使用。"},
+            {"heading": "你的照片会怎样处理",
+             "body": "当你进行筛查时，你的照片会通过加密连接发送到 Lumis 在新加坡的服务器（Google Cloud），由 Lumis "
+                     "模型进行分析。照片也会发送给美国的人工智能公司 Anthropic，由它的 Claude 模型检查照片是否显示皮肤，"
+                     "并描述它看到的内容，以帮助解释你的结果。Anthropic 不会用它来训练模型，并会在 30 天内删除，除非它的"
+                     "安全系统标记了这张照片，在这种情况下可能会保留最多 2 年。只有当你在下面开启“保存我的照片”时，Lumis "
+                     "才会保存你的照片。"},
+            {"heading": "Lumis 会保存什么",
+             "body": "你的电子邮件地址，以及经过安全加密处理的密码（哈希值）。每次筛查的结果（皮肤病、可信度和建议）、你对"
+                     "症状的回答、日期和模型版本。这些属于健康信息，保存在新加坡的数据库（Neon）中，直到你删除为止。如果你"
+                     "开启“保存我的照片”，你的照片会保存在新加坡的私人存储空间（Google Cloud）中，直到你删除为止。如果你"
+                     "开启位置，它只用于按距离排列诊所，不会被保存。"},
+            {"heading": "Lumis 不会做什么",
+             "body": "没有广告。你的数据不会出售，也不会分享给上面提到的服务以外的任何人。你的照片和结果不会用于训练 Lumis "
+                     "模型。结果可能会以匿名统计的形式用于项目报告（例如，有多少次筛查无法判断）。"},
+            {"heading": "你的选择和权利",
+             "body": "你可以在“历史记录”中查看和删除任何一次筛查。你可以在“设置”中删除你的账户及所有相关数据，这也会撤回"
+                     "你的同意。你可以随时开启或关闭照片保存和位置。根据马来西亚《2010年个人资料保护法令》，你有权查阅和"
+                     "更正你的个人资料。如需索取你的资料副本或提出问题，请联系 {contact}。"},
+        ],
+        "items": {
+            "processing": "我同意 Lumis 按照上述说明处理我的照片和健康信息，包括把我的照片发送到 Lumis 在新加坡的服务器和"
+                          "美国的 Anthropic。",
+            "adult": "我已年满 18 岁。",
+            "storage": "保存我的照片，以便我在历史记录中查看。",
+            "location": "使用我的位置来查找附近的诊所。",
         },
     },
 }

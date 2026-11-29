@@ -18,7 +18,8 @@ SECRET = "test-secret-at-least-32-characters-long"
 # If this fails, the consent wording changed. Anything a person agrees to needs a new CONSENT_VERSION in
 # app/consent.py (everyone is then asked again), then update both values here.
 APPROVED = {"2026-11-17": "65d40a50b6aaccd0",
-            "2026-11-17.2": "f628eca84eaef60a"}       # Claude also describes the photo (Phase 5)
+            "2026-11-17.2": "f628eca84eaef60a",       # Claude also describes the photo (Phase 5)
+            "2026-11-30": "2a13444ff7bd4480"}         # Simplified Chinese added
 
 
 def test_text_changes_need_a_new_version():
@@ -48,27 +49,30 @@ def auth(r):
 
 # ---------------------------------------------------------------- the text
 
-@pytest.mark.parametrize("lang", ["en", "ms"])
-def test_consent_text_in_both_languages(app_client, lang):
+@pytest.mark.parametrize("lang", ["en", "ms", "zh"])
+def test_consent_text_in_every_language(app_client, lang):
     doc = app_client.get("/consent", params={"lang": lang}).json()
     assert doc["version"] == CONSENT_VERSION and doc["language"] == lang
     assert [i["id"] for i in doc["items"]] == ["processing", "adult", "storage", "location"]
     assert [i["required"] for i in doc["items"]] == [True, True, False, False]
     body = " ".join(s["body"] for s in doc["sections"])
-    for must in ["Singapore" if lang == "en" else "Singapura", "Anthropic", "30", "18", "lumis@example.com", "2010"]:
+    singapore = {"en": "Singapore", "ms": "Singapura", "zh": "新加坡"}[lang]
+    for must in [singapore, "Anthropic", "30", "18", "lumis@example.com", "2010"]:
         assert must in body, must
     assert "{contact}" not in body
 
 
-def test_both_languages_say_the_same_things():
-    en, ms = consent_document("en", "x@example.com"), consent_document("ms", "x@example.com")
-    assert len(en["sections"]) == len(ms["sections"]) and [i["id"] for i in en["items"]] == [i["id"] for i in ms["items"]]
+@pytest.mark.parametrize("lang", ["ms", "zh"])
+def test_every_language_says_the_same_things(lang):
+    en, other = consent_document("en", "x@example.com"), consent_document(lang, "x@example.com")
+    assert len(en["sections"]) == len(other["sections"])
+    assert [i["id"] for i in en["items"]] == [i["id"] for i in other["items"]]
     numbers = lambda d: sorted(re.findall(r"\d+", " ".join(s["body"] for s in d["sections"])))
-    assert numbers(en) == numbers(ms)                                # same facts: 18, 30 days, 2 years, 2010
+    assert numbers(en) == numbers(other)                             # same facts: 18, 30 days, 2 years, 2010
 
 
 def test_unknown_language_and_defaults(app_client):
-    assert app_client.get("/consent", params={"lang": "zh"}).status_code == 422
+    assert app_client.get("/consent", params={"lang": "fr"}).status_code == 422
     assert app_client.get("/consent").json()["language"] == "en"
 
 

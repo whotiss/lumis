@@ -83,8 +83,9 @@ class _SparkleState extends State<Sparkle> with SingleTickerProviderStateMixin {
   }
 }
 
-/// The star path from the brand sheet, in a 100 × 100 box.
-Path sparklePath(double size, {double scale = 1}) {
+/// The star path from the brand sheet, in a 100 × 100 box. [plump] (0 to 1) fills out the waist between the
+/// points; the outer glow uses a slightly plumper star so it reads as light rather than a second, larger star.
+Path sparklePath(double size, {double scale = 1, double plump = 0}) {
   final s = size / 100;
   Offset o(double x, double y) => Offset(50 * s + (x - 50) * s * scale, 50 * s + (y - 50) * s * scale);
   final a = o(50, 4);
@@ -94,10 +95,12 @@ Path sparklePath(double size, {double scale = 1}) {
     path.cubicTo(p1.dx, p1.dy, p2.dx, p2.dy, p.dx, p.dy);
   }
 
-  c(52, 40, 60, 48, 96, 50);
-  c(60, 52, 52, 60, 50, 96);
-  c(48, 60, 40, 52, 4, 50);
-  c(40, 48, 48, 40, 50, 4);
+  final k1x = 52 + 6 * plump, k1y = 40 - 12 * plump; // control points of the curve from the top to the right point
+  final k2x = 60 + 10 * plump, k2y = 48 - 6 * plump;
+  c(k1x, k1y, k2x, k2y, 96, 50);
+  c(k2x, 100 - k2y, k1x, 100 - k1y, 50, 96);
+  c(100 - k1x, 100 - k1y, 100 - k2x, 100 - k2y, 4, 50);
+  c(100 - k2x, k2y, 100 - k1x, k1y, 50, 4);
   return path..close();
 }
 
@@ -126,23 +129,21 @@ class SparklePainter extends CustomPainter {
       case SparkleStyle.low:
         canvas.drawPath(sparklePath(d), Paint()..color = palette.starLow);
       case SparkleStyle.bright:
-        // Glow: two blurred copies of the star, so the light comes off the four points rather than a circle.
-        final glowScale = 0.92 + 0.14 * breath;
-        final glowAlpha = 0.45 + 0.55 * breath;
-        final outer = palette.isDark ? 0.95 : 0.84;
-        final inner = palette.isDark ? 1.0 : 0.92;
-        canvas.drawPath(
-          sparklePath(d, scale: 1.25 * glowScale),
-          Paint()
-            ..color = palette.glow.withValues(alpha: outer * glowAlpha * (palette.isDark ? 0.65 : 0.5))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 7 * s),
-        );
-        canvas.drawPath(
-          sparklePath(d, scale: glowScale),
-          Paint()
-            ..color = palette.glow.withValues(alpha: inner * glowAlpha * (palette.isDark ? 0.75 : 0.6))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2.5 * s),
-        );
+        // Glow: three blurred copies of the star, larger and softer outwards, so the light comes off the four
+        // points rather than a circle. It is painted outside the widget's box (up to about 0.9 × size from the
+        // center at the brightest point of the breath), so give large stars room and do not clip them.
+        // 2026-11-30: stronger than before; on a phone the old glow was barely visible, especially on cream.
+        final glowScale = 0.9 + 0.2 * breath;
+        final glowAlpha = (0.3 + 0.7 * breath) * (palette.isDark ? 1.0 : 1.2); // cream needs more to show
+        void glow(double scale, double plump, double alpha, double sigma) => canvas.drawPath(
+              sparklePath(d, scale: scale, plump: plump),
+              Paint()
+                ..color = palette.glow.withValues(alpha: (alpha * glowAlpha).clamp(0.0, 1.0))
+                ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+            );
+        if (d >= 40) glow(1.75 * glowScale, 0.25, 0.38, 6 * s); // long soft rays; skipped on small stars
+        glow(1.3 * glowScale, 0.1, 0.6, 3 * s);
+        glow(1.06, 0, 0.85, 1.4 * s);
         final star = Paint()
           ..shader = ui.Gradient.linear(
             Offset(0, d / 2),

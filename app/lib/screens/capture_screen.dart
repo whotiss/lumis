@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../image_tools.dart';
+import '../l10n.dart';
 import '../photo_check.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -86,9 +88,8 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
     } on CameraException catch (e) {
       if (!mounted) return;
       setState(() => _cameraError = e.code.contains('Denied')
-          ? 'Lumis needs permission to use the camera. You can allow it in your phone settings, '
-              'or choose a photo from your gallery.'
-          : 'The camera could not start. You can choose a photo from your gallery instead.');
+          ? context.s.cameraPermission
+          : context.s.cameraFailed);
     }
   }
 
@@ -134,7 +135,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
         });
       }
     } on CameraException {
-      if (mounted) showMessage(context, 'Could not take the photo. Try again.');
+      if (mounted) showMessage(context, context.s.photoFailed);
       await _startCheck();
     } finally {
       if (mounted) setState(() => _taking = false);
@@ -181,9 +182,9 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Row(children: [
                 SquareIconButton(
-                    icon: Icons.close_rounded, tooltip: 'Close', onPressed: () => Navigator.of(context).maybePop()),
+                    icon: Icons.close_rounded, tooltip: context.s.close, onPressed: () => Navigator.of(context).maybePop()),
                 Expanded(
-                  child: Center(child: SectionLabel(_photo == null ? 'Take a photo' : 'Check your photo')),
+                  child: Center(child: SectionLabel(_photo == null ? context.s.takePhoto : context.s.checkYourPhoto)),
                 ),
                 const SizedBox(width: 44),
               ]),
@@ -197,7 +198,8 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
 
   Widget _viewfinder() {
     final c = _camera;
-    final hint = _check.hint;
+    final s = context.s;
+    final hint = _check.hint(s);
     return Column(children: [
       Expanded(
         child: Center(
@@ -208,30 +210,34 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                 )
               : c == null || !c.value.isInitialized
                   ? const CircularProgressIndicator(color: _lavender)
-                  : CameraPreview(
-                      c,
-                      child: LayoutBuilder(builder: (context, box) {
-                        final side = frameFraction * box.biggest.shortestSide;
-                        final top = (box.maxHeight - side) / 2;
-                        return Stack(children: [
-                          const Positioned.fill(child: CustomPaint(painter: _FramePainter())),
-                          if (_streaming && hint != null)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: (top - 50).clamp(8.0, double.infinity),
-                              child: Center(child: _HintChip(hint)),
+                  // A square window on the middle of the camera picture, as wide as the screen allows. Showing the
+                  // whole tall 16:9 picture left a narrow strip on most phones, with a small frame and a hint that
+                  // did not fit (2026-11-30). The guide inside is still the part that is kept: 80% of the shorter
+                  // side, centered, exactly as cropToFrame cuts it.
+                  : LayoutBuilder(builder: (context, box) {
+                      final side = math.max(120.0, math.min(box.maxWidth - 40, box.maxHeight - 12));
+                      return SizedBox.square(
+                        dimension: side,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Stack(fit: StackFit.expand, children: [
+                            FittedBox(
+                              fit: BoxFit.cover,
+                              clipBehavior: Clip.hardEdge,
+                              child: SizedBox(
+                                width: side,
+                                height: side * c.value.aspectRatio, // upright preview: taller than wide
+                                child: CameraPreview(c),
+                              ),
                             ),
-                          if (_streaming)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: top + side + 12,
-                              child: _StatusRow(_check),
-                            ),
-                        ]);
-                      }),
-                    ),
+                            const CustomPaint(painter: _FramePainter()),
+                            if (_streaming && hint != null)
+                              Positioned(left: 12, right: 12, top: 10, child: Center(child: _HintChip(hint))),
+                            if (_streaming) Positioned(left: 0, right: 0, bottom: 8, child: _StatusRow(_check)),
+                          ]),
+                        ),
+                      );
+                    }),
         ),
       ),
       const Padding(padding: EdgeInsets.fromLTRB(20, 14, 20, 0), child: _Tips()),
@@ -241,11 +247,11 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
           SizedBox.square(
             dimension: 52,
             child: SquareIconButton(
-                icon: Icons.photo_library_outlined, tooltip: 'Choose from gallery', onPressed: _pickFromGallery),
+                icon: Icons.photo_library_outlined, tooltip: s.fromGallery, onPressed: _pickFromGallery),
           ),
           Semantics(
             button: true,
-            label: 'Take photo',
+            label: s.takePhotoButton,
             child: GestureDetector(
               onTap: c == null ? null : _take,
               child: Container(
@@ -283,9 +289,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
         child: Text(
-          _fromGallery
-              ? 'Lumis checks the whole photo. Is the skin in focus and does it fill most of the photo?'
-              : 'Is the skin in focus and well lit?',
+          _fromGallery ? context.s.reviewGallery : context.s.reviewCamera,
           style: TextStyle(color: _moon.withValues(alpha: 0.75), fontWeight: FontWeight.w300),
           textAlign: TextAlign.center,
         ),
@@ -293,9 +297,9 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Row(children: [
-          Expanded(child: LumisButton.secondary(label: 'Retake', onPressed: _retake)),
+          Expanded(child: LumisButton.secondary(label: context.s.retake, onPressed: _retake)),
           const SizedBox(width: 12),
-          Expanded(child: LumisButton(label: 'Use this photo', onPressed: _use, height: 50)),
+          Expanded(child: LumisButton(label: context.s.usePhoto, onPressed: _use, height: 50)),
         ]),
       ),
     ]);
@@ -321,7 +325,8 @@ class _HintChip extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.wb_sunny_outlined, size: 16, color: warn),
           const SizedBox(width: 10),
-          Text(text, style: const TextStyle(fontSize: 13, color: Color(0xFFF3EFE6))),
+          // Wraps instead of running off the side (it overflowed by 92 px on a 360-wide phone, 2026-11-30).
+          Flexible(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFFF3EFE6)))),
         ]),
       ),
     );
@@ -349,14 +354,15 @@ class _StatusRow extends StatelessWidget {
       );
     }
 
+    final s = context.s;
     final light = switch (check.light) {
-      LightLevel.ok => chip('Good light', true),
-      LightLevel.dark => chip('Too dark', false),
-      LightLevel.bright => chip('Too bright', false),
+      LightLevel.ok => chip(s.goodLight, true),
+      LightLevel.dark => chip(s.tooDark, false),
+      LightLevel.bright => chip(s.tooBright, false),
     };
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       light,
-      chip(check.steady ? 'Steady' : 'Moving', check.steady),
+      chip(check.steady ? s.steady : s.moving, check.steady),
     ]);
   }
 }
@@ -383,9 +389,9 @@ class _Tips extends StatelessWidget {
         border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
       ),
       child: Column(children: [
-        tip(Icons.crop_square_rounded, 'Fill the square with the skin you are worried about'),
-        tip(Icons.wb_sunny_outlined, 'Daylight or a bright room, no flash'),
-        tip(Icons.open_in_full_rounded, 'About 10 to 15 cm away, hold steady'),
+        tip(Icons.crop_square_rounded, context.s.tipFill),
+        tip(Icons.wb_sunny_outlined, context.s.tipLight),
+        tip(Icons.open_in_full_rounded, context.s.tipDistance),
       ]),
     );
   }

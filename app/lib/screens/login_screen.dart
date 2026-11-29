@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../auth_state.dart';
+import '../l10n.dart';
 import '../widgets.dart';
 import 'register_screen.dart' show validateEmail;
 
@@ -43,8 +44,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
     return Scaffold(
-      appBar: lumisAppBar(context, title: 'Log in'),
+      appBar: lumisAppBar(context, title: s.logIn),
       body: Form(
         key: _form,
         child: AutofillGroup(
@@ -55,8 +57,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Email'),
-                validator: validateEmail,
+                decoration: InputDecoration(labelText: s.email),
+                validator: (v) => validateEmail(v, s),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -64,13 +66,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: _hide,
                 autofillHints: const [AutofillHints.password],
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: s.password,
                   suffixIcon: IconButton(
                     icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                     onPressed: () => setState(() => _hide = !_hide),
                   ),
                 ),
-                validator: (v) => (v ?? '').isEmpty ? 'Enter your password' : null,
+                validator: (v) => (v ?? '').isEmpty ? s.enterPassword : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 24),
@@ -78,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _busy ? null : _submit,
                 child: _busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Log in'),
+                    : Text(s.logIn),
               ),
             ],
           ),

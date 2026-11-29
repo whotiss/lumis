@@ -1,0 +1,83 @@
+{
+ "_note": "Malay (ms) and Simplified Chinese (zh) versions of conditions.json, sentence by sentence. Drafted by Claude for the project (2026-11-30); to be checked by fluent speakers before real users see them.",
+ "acne": {
+  "ms": {
+   "name": "Jerawat",
+   "category": "Keradangan (folikel rambut dan kelenjar minyak)",
+   "about": "Jerawat berlaku apabila liang roma tersumbat dengan minyak dan sel kulit mati. Ia sangat biasa, terutamanya dalam kalangan remaja dan orang dewasa muda. Ia bukan disebabkan oleh kekotoran, dan ia tidak berjangkit kepada orang lain.",
+   "typical_presentation": "Bintik seperti bintik hitam, bintik putih, benjolan merah dan kadangkala ketulan yang lebih dalam dan sakit, kebanyakannya di muka, dada dan belakang. Sangat biasa dalam kalangan remaja dan orang dewasa muda.",
+   "general_guidance": "Cuci dengan lembut dua kali sehari dan elakkan memicit jerawat, kerana ia boleh meninggalkan parut. Ahli farmasi boleh menerangkan pilihan ubat tanpa preskripsi. Berjumpa doktor jika jerawat teruk, sakit, meninggalkan kesan atau parut, atau menjejaskan perasaan anda."
+  },
+  "zh": {
+   "name": "痤疮（暗疮）",
+   "category": "炎症性（毛囊和皮脂腺）",
+   "about": "痤疮是毛孔被油脂和死皮堵塞引起的。它非常常见，尤其是在青少年和年轻人中。它不是因为不干净引起的，也不会传染给别人。",
+   "typical_presentation": "黑头、白头、红色丘疹等痘痘，有时会出现较深、疼痛的肿块，多见于脸部、胸部和背部。在青少年和年轻人中非常常见。",
+   "general_guidance": "每天温和地清洗两次，避免挤痘痘，因为这可能留下疤痕。药剂师可以介绍非处方药物的选择。如果痤疮严重、疼痛、留下印记或疤痕，或影响你的心情，请去看医生。"
+  }
+ },
+ "eczema": {
+  "ms": {
+   "name": "Ekzema",
+   "category": "Keradangan (dermatitis atopik dan yang berkaitan)",
+   "about": "Ekzema ialah masalah kulit jangka panjang yang biasa. Kulit menjadi kering, gatal dan mudah terganggu. Ia sering berlaku dalam keluarga yang mempunyai asma atau rinitis alahan, dan ia tidak berjangkit kepada orang lain.",
+   "typical_presentation": "Kulit kering dan gatal dengan tompok merah atau lebih gelap yang boleh menjadi kasar, tebal, merekah atau berair. Selalunya di lipatan kulit seperti bahagian dalam siku, belakang lutut dan leher. Ia cenderung datang dan pergi.",
+   "general_guidance": "Gunakan pelembap dengan kerap dan cuci dengan pencuci lembut tanpa sabun. Jauhi perkara yang memburukkannya, seperti sabun yang keras. Berjumpa doktor jika ia merebak, sangat gatal, berair atau berkerak, atau tidak bertambah baik. Jangkitan kulit boleh kelihatan seperti ekzema."
+  },
+  "zh": {
+   "name": "湿疹",
+   "category": "炎症性（特应性皮炎及相关）",
+   "about": "湿疹是一种常见的长期皮肤问题。皮肤会变得干燥、发痒，而且容易受刺激。它常见于有哮喘或花粉症家族史的人，不会传染给别人。",
+   "typical_presentation": "皮肤干燥发痒，出现红色或较深色的斑块，可能变得粗糙、增厚、皲裂或渗液。常见于皮肤褶皱处，例如肘窝、膝盖后面和颈部。它往往时好时坏，反复发作。",
+   "general_guidance": "经常使用保湿霜，并用温和、无皂的清洁剂清洗。避开会让它加重的东西，例如刺激性强的肥皂。如果它在扩散、非常痒、渗液或结痂，或没有好转，请去看医生。皮肤感染看起来也可能像湿疹。"
+  }
+ },
+ "psoriasis": {
+  "ms": {
+   "name": "Psoriasis",
+   "category": "Keradangan (berkaitan sistem imun)",
+   "about": "Psoriasis ialah masalah kulit jangka panjang yang berkaitan dengan sistem imun. Sel kulit baharu terbina terlalu cepat dan membentuk tompok tebal yang bersisik. Ia sering datang dan pergi, dan ia tidak berjangkit kepada orang lain.",
+   "typical_presentation": "Tompok timbul yang jelas sempadannya dan dilitupi sisik keperakan atau keputihan, biasanya di siku, lutut, kulit kepala dan bahagian bawah belakang. Ia jangka panjang dan tidak berjangkit.",
+   "general_guidance": "Pelembap boleh melegakan kulit yang kering dan bersisik. Doktor perlu mengesahkan psoriasis dan boleh mencadangkan rawatan yang sesuai untuk anda. Berjumpa doktor, terutamanya jika tompok merebak atau sendi anda sakit atau bengkak."
+  },
+  "zh": {
+   "name": "银屑病（牛皮癣）",
+   "category": "炎症性（与免疫系统相关）",
+   "about": "银屑病是一种与免疫系统有关的长期皮肤问题。新的皮肤细胞生长过快，形成厚厚的鳞屑斑块。它常常时好时坏，不会传染给别人。",
+   "typical_presentation": "边界清楚、隆起的斑块，上面覆盖着银白色或白色鳞屑，常见于手肘、膝盖、头皮和下背部。它是长期的，不会传染。",
+   "general_guidance": "保湿霜可以缓解干燥、脱屑的皮肤。银屑病需要由医生确认，医生可以建议适合你的治疗。请去看医生，尤其是当斑块在扩散，或关节疼痛或肿胀时。"
+  }
+ },
+ "scabies": {
+  "ms": {
+   "name": "Kudis buta",
+   "category": "Infestasi (hama)",
+   "about": "Kudis buta disebabkan oleh hama kecil yang menggali ke dalam lapisan atas kulit. Ia merebak melalui sentuhan kulit yang rapat, selalunya antara orang yang tinggal bersama. Ubat daripada doktor dapat merawatnya dengan baik.",
+   "typical_presentation": "Gatal yang kuat dan selalunya lebih teruk pada waktu malam, dengan benjolan kecil atau garisan pendek dan halus pada kulit. Ia biasa di celah jari, pergelangan tangan, sekitar pinggang dan lipatan kulit. Orang di rumah yang sama selalunya turut gatal.",
+   "general_guidance": "Kudis buta merebak melalui sentuhan kulit yang rapat dan dirawat dengan ubat preskripsi, jadi berjumpa doktor. Orang yang tinggal bersama anda mungkin perlu diperiksa dan dirawat pada masa yang sama."
+  },
+  "zh": {
+   "name": "疥疮",
+   "category": "寄生虫感染（螨虫）",
+   "about": "疥疮是由钻入皮肤表层的微小螨虫引起的。它通过密切的皮肤接触传播，常见于住在一起的人之间。医生开的药可以有效治疗。",
+   "typical_presentation": "剧烈瘙痒，通常晚上更严重，皮肤上有小丘疹或细短的线状痕迹。常见于手指缝、手腕、腰部周围和皮肤褶皱处。同住的人也常常会发痒。",
+   "general_guidance": "疥疮通过密切的皮肤接触传播，需要用处方药治疗，所以请去看医生。和你同住的人可能也需要同时检查和治疗。"
+  }
+ },
+ "tinea": {
+  "ms": {
+   "name": "Jangkitan kulat kulit (tinea atau kurap)",
+   "category": "Jangkitan (kulat)",
+   "about": "Jangkitan kulat kulit disebabkan oleh kulat. Dalam bahasa Inggeris ia juga dipanggil ringworm, tetapi tiada cacing terlibat. Kulat tumbuh dengan baik di tempat yang panas dan lembap, jadi ia biasa di Malaysia. Ia boleh merebak melalui sentuhan atau tuala yang dikongsi.",
+   "typical_presentation": "Tompok merah atau lebih gelap yang berbentuk cincin atau merebak, dengan tepi yang bersisik dan timbul, dan selalunya gatal. Biasa dalam cuaca panas dan lembap dan di kawasan yang sentiasa lembap, seperti celah kelangkang, kaki dan lipatan kulit.",
+   "general_guidance": "Pastikan kawasan itu bersih dan kering. Jangan sapu krim steroid padanya kecuali dinasihatkan oleh doktor, kerana ia boleh memburukkan jangkitan kulat. Berjumpa doktor atau ahli farmasi jika ia merebak atau tidak bertambah baik."
+  },
+  "zh": {
+   "name": "皮肤真菌感染（癣）",
+   "category": "感染（真菌）",
+   "about": "皮肤真菌感染是由真菌引起的。英文也叫 ringworm（钱癣），但和虫没有关系。真菌在湿热的地方容易生长，所以在马来西亚很常见。它可以通过接触或共用毛巾传播。",
+   "typical_presentation": "红色或较深色、呈环形或不断扩大的斑块，边缘隆起并有鳞屑，通常会痒。常见于湿热天气，以及经常潮湿的部位，例如腹股沟、脚部和皮肤褶皱处。",
+   "general_guidance": "保持该部位清洁干燥。除非医生建议，否则不要涂类固醇药膏，因为它会让真菌感染加重。如果它在扩散或没有好转，请去看医生或药剂师。"
+  }
+ }
+}

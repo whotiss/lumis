@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import 'config.dart';
+import 'l10n.dart';
 import 'models.dart';
 
 /// Everything that can go wrong with a request, in a form the screens can show.
@@ -14,8 +15,8 @@ class ApiException implements Exception {
   ApiException(this.message, {this.statusCode, this.code, this.detail});
 
   /// No connection, or the server could not be reached in time.
-  ApiException.offline()
-      : message = "Lumis can't reach its server. Check your internet connection and try again.",
+  ApiException.offline([String? message])
+      : message = message ?? const S('en').offline,
         statusCode = null,
         code = 'offline',
         detail = null;
@@ -38,10 +39,16 @@ class Api {
   final String baseUrl;
   String? token;
 
+  /// en, ms or zh. Sent as Accept-Language on every request, so the server answers in the app's language
+  /// (results, condition information, photo checks, errors). Set by LumisApp whenever the language changes.
+  String language = 'en';
+  S get _s => S(language);
+
   /// Called when the server says the login is no longer valid (expired or deleted account).
   void Function()? onUnauthorized;
 
-  Map<String, String> get _auth => token == null ? {} : {'Authorization': 'Bearer $token'};
+  Map<String, String> get _auth =>
+      {'Accept-Language': language, if (token != null) 'Authorization': 'Bearer $token'};
 
   Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$baseUrl$path').replace(queryParameters: query);
@@ -51,11 +58,11 @@ class Api {
     try {
       r = await request().timeout(timeout);
     } on SocketException {
-      throw ApiException.offline();
+      throw ApiException.offline(_s.offline);
     } on TimeoutException {
-      throw ApiException.offline();
+      throw ApiException.offline(_s.offline);
     } on http.ClientException {
-      throw ApiException.offline();
+      throw ApiException.offline(_s.offline);
     }
     if (r.statusCode >= 200 && r.statusCode < 300) return r;
     throw _error(r);
@@ -70,17 +77,17 @@ class Api {
       detail = null;
     }
     if (detail is Map<String, dynamic>) {
-      final message = (detail['message'] ?? detail['headline'] ?? 'Something went wrong.') as String;
+      final message = (detail['message'] ?? detail['headline'] ?? _s.somethingWrong) as String;
       return ApiException(message, statusCode: r.statusCode, code: detail['code'] as String?, detail: detail);
     }
     if (detail is String) return ApiException(detail, statusCode: r.statusCode);
     if (detail is List) {
-      return ApiException('Please check the details you entered.', statusCode: r.statusCode, code: 'invalid');
+      return ApiException(_s.checkDetails, statusCode: r.statusCode, code: 'invalid');
     }
     if (r.statusCode >= 500) {
-      return ApiException('The Lumis server had a problem. Please try again in a moment.', statusCode: r.statusCode);
+      return ApiException(_s.serverProblem, statusCode: r.statusCode);
     }
-    return ApiException('Something went wrong (${r.statusCode}).', statusCode: r.statusCode);
+    return ApiException(_s.errorCode(r.statusCode), statusCode: r.statusCode);
   }
 
   dynamic _json(http.Response r) => jsonDecode(utf8.decode(r.bodyBytes));
@@ -117,7 +124,7 @@ class Api {
 
   Future<String> login(String email, String password) async {
     final r = await _send(() => _client.post(_uri('/auth/login'),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        headers: {..._auth, 'Content-Type': 'application/x-www-form-urlencoded'},
         body: {'username': email, 'password': password}));
     return (_json(r) as Map<String, dynamic>)['access_token'] as String;
   }
@@ -187,6 +194,10 @@ class Api {
         d['advice'] is String;
     return isPhotoCheck ? PhotoProblem.fromJson(d!) : null;
   }
+
+  /// One screening. [lang] overrides the app's language: the doctor's PDF asks for English.
+  Future<Screening> screening(int id, {String? lang}) async => Screening.fromJson(
+      await _get('/screenings/$id', lang == null ? null : {'lang': lang}) as Map<String, dynamic>);
 
   Future<List<Screening>> history() async =>
       [for (final s in await _get('/screenings') as List) Screening.fromJson(s as Map<String, dynamic>)];
