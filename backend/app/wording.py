@@ -89,6 +89,14 @@ PHOTO_CHECK_TEXT = {
 }
 
 
+# Shown above a result when Claude sees skin but no clear change (change_note switch, notebook 23). The result itself is
+# unchanged. Never "your skin is healthy" and never names Claude: it reads as part of Lumis's photo check.
+CHANGE_NOTE = {
+    "headline": "No clear skin change detected.",
+    "text": "If your skin looks normal to you, this result may not apply. If you are worried about it, see a doctor.",
+}
+
+
 # ---------------------------------------------------------------- explanation (Phase 5)
 
 # Shown after Claude's description of the photo, for the condition Lumis chose. Fixed wording, so Claude never

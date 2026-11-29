@@ -3,10 +3,11 @@ import json
 
 import pytest
 
+from app.main import CONDITIONS_FILE
 from app.readability import fk_grade, syllables
-from app.wording import DISCLAIMER, PHOTO_CHECK_TEXT, result_text
+from app.wording import CHANGE_NOTE, DISCLAIMER, PHOTO_CHECK_TEXT, result_text
 
-CONDITIONS = json.loads(open("app/data/conditions.json", encoding="utf-8").read())
+CONDITIONS = json.loads(CONDITIONS_FILE.read_text(encoding="utf-8"))
 LIMIT = 8
 
 
@@ -36,3 +37,7 @@ def test_photo_check_and_disclaimer():
     for v in PHOTO_CHECK_TEXT.values():
         assert fk_grade(v["advice"]) <= LIMIT, v["advice"]
     assert fk_grade(DISCLAIMER) <= LIMIT + 2        # names "diagnosis" and "condition" on purpose
+
+
+def test_change_note():
+    assert fk_grade(CHANGE_NOTE["text"]) <= LIMIT and fk_grade(CHANGE_NOTE["headline"]) <= LIMIT

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../api.dart';
 import '../models.dart';
 import '../report_pdf.dart';
+import '../sparkle.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'clinics_screen.dart';
@@ -100,6 +101,10 @@ class _ResultScreenState extends State<ResultScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
         children: [
+          if (s.photoNote != null) ...[
+            _PhotoNoteBanner(s.photoNote!),
+            gap,
+          ],
           Row(children: [
             FutureBuilder<Uint8List?>(
               future: _photo,
@@ -201,6 +206,34 @@ class _ResultScreenState extends State<ResultScreen> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "No clear skin change detected": the photo check saw skin but no clear change, so the result may not apply.
+/// Shown first, in the same quiet style as the disclaimer; the result below it is unchanged.
+class _PhotoNoteBanner extends StatelessWidget {
+  const _PhotoNoteBanner(this.note);
+  final PhotoNote note;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Panel(
+      tone: PanelTone.nebula,
+      padding: const EdgeInsets.all(16),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Padding(padding: EdgeInsets.only(top: 1), child: Sparkle(size: 22, style: SparkleStyle.outline)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(note.headline,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, height: 1.35, color: p.nebulaText)),
+            const SizedBox(height: 4),
+            Text(note.text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300, height: 1.5, color: p.nebulaText)),
+          ]),
+        ),
+      ]),
     );
   }
 }

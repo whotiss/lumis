@@ -125,6 +125,17 @@ class Explanation {
       );
 }
 
+/// "No clear skin change detected": shown above a result when the photo check sees skin but no clear change.
+/// The result itself is unchanged. Wording comes from the server.
+class PhotoNote {
+  PhotoNote({required this.headline, required this.text});
+  final String headline;
+  final String text;
+
+  factory PhotoNote.fromJson(Map<String, dynamic> j) =>
+      PhotoNote(headline: j['headline'] as String, text: j['text'] as String);
+}
+
 class Screening {
   Screening({
     required this.id,
@@ -142,6 +153,7 @@ class Screening {
     required this.imageAvailable,
     required this.modelVersion,
     required this.explanation,
+    this.photoNote,
   });
   final int id;
   final DateTime createdAt;
@@ -158,6 +170,7 @@ class Screening {
   final bool imageAvailable;
   final String modelVersion;
   final Explanation? explanation;
+  final PhotoNote? photoNote;
 
   /// "Fungal skin infection (tinea or ringworm)" → ("Fungal skin infection", "Tinea or ringworm"), so the
   /// result can show the plain name large and the other names under it.
@@ -167,6 +180,7 @@ class Screening {
     final condition = j['condition'] as Map<String, dynamic>?;
     final details = j['symptom_details'] as Map<String, dynamic>?;
     final explanation = j['explanation'] as Map<String, dynamic>?;
+    final note = j['photo_note'] as Map<String, dynamic>?;
     return Screening(
       id: j['id'] as int,
       createdAt: _date(j['created_at']),
@@ -183,6 +197,7 @@ class Screening {
       imageAvailable: j['image_available'] as bool,
       modelVersion: j['model_version'] as String,
       explanation: explanation == null ? null : Explanation.fromJson(explanation),
+      photoNote: note == null ? null : PhotoNote.fromJson(note),
     );
   }
 }

@@ -85,6 +85,12 @@ class ExplanationOut(BaseModel):
     photo_based: bool
 
 
+class PhotoNoteOut(BaseModel):
+    """Shown above a result when no clear skin change is seen in the photo (notebook 23). The result is unchanged."""
+    headline: str
+    text: str
+
+
 class ScreeningOut(BaseModel):
     id: int
     created_at: datetime
@@ -101,6 +107,7 @@ class ScreeningOut(BaseModel):
     image_available: bool
     model_version: str
     explanation: ExplanationOut | None = Field(None, description="None for an inconclusive result")
+    photo_note: PhotoNoteOut | None = Field(None, description="'No clear skin change detected' note, or None")
 
 
 class ConditionOut(BaseModel):

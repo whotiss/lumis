@@ -116,6 +116,10 @@ Future<Uint8List> buildDoctorReport({required Screening s, Uint8List? photo, Mod
                 pw.TextSpan(text: '. ${s.headline}'),
               ]),
             ),
+            if (s.photoNote != null) ...[
+              pw.SizedBox(height: 6),
+              body('Photo check: ${s.photoNote!.headline} ${s.photoNote!.text}', color: nebulaText),
+            ],
             pw.SizedBox(height: 8),
             body('Lumis only chooses between $classes. It cannot say that a photo shows none of these.',
                 f: light, color: muted),

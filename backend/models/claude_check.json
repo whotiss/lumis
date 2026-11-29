@@ -14,5 +14,7 @@
  "explain": true,
  "explain_decided": "2026-11-17, Phase 5 rules in the build plan: Claude describes the photo for the explanation and never changes the condition or band",
  "change_gate": false,
- "change_gate_note": "Off until notebook 22 passes its pre-declared rules"
+ "change_gate_note": "Notebook 22 (2026-11-29): left off. Healthy skin called normal 71% (rule: at least 80%), SCIN validation wrongly stopped 0.8%.",
+ "change_note": false,
+ "change_note_rule": "Declared 2026-11-30, before notebook 23. The note 'No clear skin change detected' is shown above a result when Claude sees skin and answers visible_change 'no' or 'unsure'; the result is not changed. Switch on only if, on SCIN test photos, the note appears for at most 5% and at least 95% of calls answer first time. The healthy-skin rate (96.8% of the 31 photos in notebook 22) is reported only: those photos were used to choose the rule."
 }

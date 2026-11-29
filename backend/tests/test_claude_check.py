@@ -15,7 +15,7 @@ from PIL import Image
 from app.config import Settings
 from app.consent import CONSENT_VERSION
 from app.main import create_app
-from app.ml.claude_check import (FITS, PROMPT_VERSION, ClaudeChecker, ClaudeCheckConfig, build_request, check_seen,
+from app.ml.claude_check import (FITS, PROMPT_VERSION, ClaudeChecker, ClaudeCheckConfig, build_request, change_note, check_seen,
                                  gate, parse_response, prepare_image)
 from app.readability import fk_grade
 from app.wording import FIT_TEXT
@@ -143,6 +143,17 @@ def test_change_gate_only_when_switched_on():
     assert gate(no_skin, change_gate=True) == "no_skin"           # no skin wins
 
 
+def test_change_note_rule():
+    def stored(**kw):
+        return parse_response(fake_response(answer(**kw)), CLASSES, "m").to_dict()
+    assert change_note(stored(change="no")) and change_note(stored(change="unsure"))
+    assert not change_note(stored(change="yes"))
+    assert not change_note(stored(skin=False, seen="", change="no"))          # no skin is the skin gate's job
+    assert not change_note({**stored(change="no"), "ok": False})              # Claude's part skipped or late
+    assert not change_note(None)
+    assert gate(parse_response(fake_response(answer(change="unsure")), CLASSES, "m")) == "ok"   # never stops
+
+
 def test_gate_only_stops_no_skin():
     ok = parse_response(fake_response(answer()), CLASSES, "m")
     no = parse_response(fake_response(answer(skin=False, seen="")), CLASSES, "m")
@@ -154,7 +165,9 @@ def test_config(tmp_path):
     p = tmp_path / "c.json"
     p.write_text(json.dumps({"skin_gate": True, "explain": True}))
     c = ClaudeCheckConfig.load(p)
-    assert c.any and c.skin_gate and c.explain
+    assert c.any and c.skin_gate and c.explain and not c.change_note and not c.change_gate
+    p.write_text(json.dumps({"skin_gate": True, "explain": True, "change_note": True}))
+    assert ClaudeCheckConfig.load(p).change_note
 
 
 def test_api_failure_is_recorded_with_time():
@@ -173,13 +186,14 @@ def test_fixed_sentences_read_at_grade_8_or_below():
 
 @pytest.fixture
 def make_env(tmp_path):
-    def make(fake_client, wait=4.5, logits=(0, 5.0, 0, 0, 3.0), change_gate=False):   # eczema high by default
+    def make(fake_client, wait=4.5, logits=(0, 5.0, 0, 0, 3.0), change_gate=False, change_note=False):  # eczema high
         settings = Settings(database_url=f"sqlite:///{(tmp_path / 'c.db').as_posix()}", image_dir=tmp_path / "img",
                             jwt_secret="test-secret-at-least-32-characters-long", claude_wait_seconds=wait,
                             _env_file=None)
         fake = FakePredictor()
         fake.logits = np.array(logits)
-        checker = ClaudeChecker("k", client=fake_client, change_gate=change_gate) if fake_client else None
+        checker = (ClaudeChecker("k", client=fake_client, change_gate=change_gate, change_note=change_note)
+                   if fake_client else None)
         return TestClient(create_app(settings, predictor=fake, claude_checker=checker)), fake
     return make
 
@@ -277,6 +291,31 @@ def test_normal_skin_gets_no_condition_when_the_gate_is_on(make_env, on, status)
             d = r.json()["detail"]
             assert d["code"] == "no_visible_change" and "does not mean your skin is healthy" in d["advice"]
             assert client.get("/screenings", headers=h).json() == []           # nothing saved
+
+
+@pytest.mark.parametrize("on,change,shown", [(False, "no", False), (True, "no", True), (True, "unsure", True),
+                                             (True, "yes", False)])
+def test_no_clear_change_adds_a_note_and_keeps_the_result(make_env, on, change, shown):
+    client, _ = make_env(FakeClient(answer(change=change)), change_note=on)
+    with client:
+        h = signup(client)
+        r = screen(client, h)
+        body = r.json()
+        assert r.status_code == 201 and body["band"] == "high" and body["condition"]["id"] == "eczema"   # unchanged
+        assert (body["photo_note"] is not None) is shown
+        if shown:
+            assert body["photo_note"]["headline"] == "No clear skin change detected."
+            assert "Claude" not in json.dumps(body["photo_note"]) and "healthy" not in json.dumps(body["photo_note"])
+        again = client.get(f"/screenings/{body['id']}", headers=h).json()
+        assert again["photo_note"] == body["photo_note"]                     # history shows what was shown
+        assert client.get("/model").json()["bands"]["change_note"] is on
+
+
+def test_no_note_on_an_inconclusive_result(make_env):
+    client, _ = make_env(FakeClient(answer(change="no")), logits=(1.0, 1.0, 1.0, 1.0, 1.0), change_note=True)
+    with client:
+        body = screen(client, signup(client)).json()
+        assert body["band"] == "refer" and body["photo_note"] is None      # no result to put a note on
 
 
 def test_inconclusive_result_has_no_explanation(make_env):
