@@ -110,6 +110,7 @@ def main() -> int:
                 e = s.get("explanation")
                 if e:
                     print(f"      in your photo: {e['in_your_photo'] or '(general text only)'}")
+                print(f"      disclaimer: {s['disclaimer']}")
                 if s.get("photo_note"):
                     print(f"      note: {s['photo_note']['headline']} {s['photo_note']['text']}")
                 check_claude(claude_on, timing, failures)
