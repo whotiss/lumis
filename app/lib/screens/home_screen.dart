@@ -8,12 +8,12 @@ import '../models.dart';
 import '../sparkle.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'capture_screen.dart';
 import 'clinics_screen.dart';
 import 'conditions_screen.dart';
 import 'history_screen.dart';
 import 'result_screen.dart';
 import 'settings_screen.dart';
+import 'start_screen.dart';
 
 /// One prominent action (start a screening) and quiet access to everything else (CP1 section 3.4.2).
 class HomeScreen extends StatefulWidget {
@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       LumisButton(
                         label: 'Start a screening',
                         icon: Icons.photo_camera_outlined,
-                        onPressed: () => _open(const CaptureScreen()),
+                        onPressed: () => _open(const StartScreen()), // "what are you checking?" first
                       ),
                     ]),
                   ),

@@ -60,6 +60,7 @@ Then commit and push. `patch_ios.py` adds the messages iOS shows when the app as
 | Consent (English / Bahasa Malaysia, versioned, required boxes start unticked) | `screens/consent_screen.dart` | NFR4 |
 | Register, log in | `screens/register_screen.dart`, `login_screen.dart` | FR11 |
 | Home (one main action) | `screens/home_screen.dart` | |
+| What are you checking? (a visible change goes to the camera; "nothing visible" explains that Lumis cannot check it) | `screens/start_screen.dart` | NFR8 |
 | Capture (camera with a square framing guide, live light and steadiness check, gallery) | `screens/capture_screen.dart`, `photo_check.dart` | FR1 |
 | Optional questions (skippable) | `screens/questions_screen.dart` | FR2 |
 | Analyzing (progress ring, steps; and the photo-check message) | `screens/processing_screen.dart` | NFR1 |

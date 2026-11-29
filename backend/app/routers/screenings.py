@@ -16,7 +16,8 @@ from ..ml.predictor import UnsupportedImageError, decode_image
 from ..models import Condition, Screening, User, as_utc
 from ..schemas import ConditionRef, ExplanationOut, PhotoNoteOut, ScreeningOut, SymptomDetails
 from ..storage import ImageStorage
-from ..wording import BAND_LABELS, CHANGE_NOTE, DISCLAIMER, PHOTO_CHECK_TEXT, explanation, photo_fit, result_text
+from ..wording import (BAND_LABELS, CHANGE_NOTE, DISCLAIMER, PHOTO_CHECK_TEXT, RESULT_DISCLAIMER, explanation,
+                       photo_fit, result_text)
 
 router = APIRouter(prefix="/screenings", tags=["screenings"])
 log = logging.getLogger("lumis.screenings")
@@ -33,7 +34,7 @@ def to_out(s: Screening) -> ScreeningOut:
         condition=ConditionRef(id=s.condition.id, name=s.condition.name) if text.show_condition else None,
         confidence=round(s.confidence_value, 2) if text.show_condition else None,
         headline=text.headline, advice=text.advice, recommended_action=text.recommended_action,
-        show_clinics=text.show_clinics, disclaimer=DISCLAIMER,
+        show_clinics=text.show_clinics, disclaimer=RESULT_DISCLAIMER,
         symptom_details=SymptomDetails(**s.symptom_details) if s.symptom_details else None,
         image_available=s.image_reference is not None, model_version=s.model_version,
         explanation=ExplanationOut(**exp.__dict__) if exp else None,

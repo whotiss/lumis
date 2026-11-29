@@ -11,6 +11,7 @@ import 'package:lumis/api.dart';
 import 'package:lumis/models.dart';
 import 'package:lumis/report_pdf.dart';
 import 'package:lumis/screens/result_screen.dart';
+import 'package:lumis/screens/start_screen.dart';
 import 'package:lumis/theme.dart';
 import 'package:lumis/widgets.dart';
 import 'package:provider/provider.dart';
@@ -168,6 +169,16 @@ void main() {
       expect(find.text('IN YOUR PHOTO'), findsNothing);
       expect(find.text('Inconclusive'), findsWidgets); // named as inconclusive, no condition
       expect(find.text('Find a dermatologist near you'), findsOneWidget);
+    });
+
+    testWidgets('with nothing visible, Lumis does not screen and says why', (tester) async {
+      await tester.pumpWidget(wrap(const StartScreen()));
+      expect(find.text('A rash, spot, patch or bump I can see'), findsOneWidget);
+      await tester.tap(find.text('Nothing visible'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lumis can only check skin changes you can see'), findsOneWidget);
+      expect(find.textContaining('even for normal skin'), findsOneWidget);
+      expect(find.text('I can see something after all'), findsOneWidget);
     });
 
     testWidgets('the "no clear skin change" note is shown above an unchanged result', (tester) async {

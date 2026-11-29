@@ -14,6 +14,12 @@ from .ml.claude_check import FITS
 
 DISCLAIMER = ("Lumis is a screening aid, not a medical diagnosis. "
               "Only a doctor can diagnose a skin condition.")
+# On every result (2026-11-30): the model has no "normal skin" class, and notebooks 22 and 23 found no check of the
+# photo safe enough to stop or flag normal skin. So every result says so; the app also asks first what the person is
+# checking ("a change I can see" or "nothing visible"), and does not screen when nothing is visible.
+RESULT_DISCLAIMER = ("Lumis is a screening aid, not a medical diagnosis. "
+                     "It always picks the closest of five conditions, even for normal skin. "
+                     "Only a doctor can diagnose a skin condition.")
 
 BAND_LABELS = {"high": "High confidence", "moderate": "Low confidence", "refer": "Inconclusive"}
 
