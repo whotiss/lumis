@@ -281,7 +281,7 @@ List<Marker> _markers(List<Clinic> clinics, LatLng? me, LumisPalette p) => [
 
 MapOptions _mapOptions(List<Clinic> clinics, LatLng? me, {required bool interactive}) {
   final points = [
-    if (me != null) me,
+    ?me,
     for (final c in clinics.take(me == null ? 40 : 4))
       if (c.lat != null && c.lon != null) LatLng(c.lat!, c.lon!),
   ];
