@@ -18,8 +18,11 @@ workflows:
       - name: Check the iOS settings are in place
         script: |
           grep -q NSCameraUsageDescription ios/Runner/Info.plist || { echo "Run python tool/patch_ios.py and commit"; exit 1; }
+          grep -q CFBundleLocalizations ios/Runner/Info.plist || { echo "Run python tool/patch_ios.py again (languages) and commit"; exit 1; }
       - name: Install CocoaPods dependencies
-        script: cd ios && pod install
+        # flutter build also does this (and creates the Podfile if it is missing), so skip when there is none yet
+        script: |
+          if [ -f ios/Podfile ]; then cd ios && pod install; else echo "No Podfile yet, flutter build will create it"; fi
       - name: Build without code signing
         script: flutter build ios --release --no-codesign
       - name: Package as .ipa
