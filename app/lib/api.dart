@@ -190,9 +190,9 @@ class Api {
 
   static PhotoProblem? photoProblem(ApiException e) {
     final d = e.detail;
-    final isPhotoCheck = e.statusCode == 422 && d != null && d['code'] is String && d['headline'] is String &&
-        d['advice'] is String;
-    return isPhotoCheck ? PhotoProblem.fromJson(d!) : null;
+    if (e.statusCode != 422 || d == null) return null;
+    final isPhotoCheck = d['code'] is String && d['headline'] is String && d['advice'] is String;
+    return isPhotoCheck ? PhotoProblem.fromJson(d) : null;
   }
 
   /// One screening. [lang] overrides the app's language: the doctor's PDF asks for English.

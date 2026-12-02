@@ -264,6 +264,7 @@ class ConfidenceScale extends StatelessWidget {
     final names = [s.inconclusive, s.low, s.high];
     final active = stepFor(band);
     return Semantics(
+      container: true, // its own node, read as one item ("Confidence: High confidence"), not merged with the text around it
       label: s.confidence(label),
       excludeSemantics: true,
       child: Row(children: [
