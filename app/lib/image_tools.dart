@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
 /// Share of the shorter side covered by the on-screen framing square. The capture screen draws the square with
-/// the same number, so what the person framed is what gets analyzed.
-const double frameFraction = 0.8;
+/// the same number, so what the person framed is what gets analyzed. 0.75 since 2026-12-03 (was 0.8, which felt
+/// too big on an iPhone); the crop is still about 800 px, well above the model's 448.
+const double frameFraction = 0.75;
 
 /// Longest side sent to the server. The model works at 448 px and Claude at 1024 px, so more only slows the upload.
 const int maxUploadEdge = 1280;

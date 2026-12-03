@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#1C1B3A; --indigo:#4C46D1; --lav:#A9A6FF; --mist:#F1F0FB; --line:#D9D7F0; --muted:#5F5E7A; --cream:#F6F3EC; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:2400px; height:1220px; background:#fff; font-family:Inter, sans-serif; color:var(--ink); position:relative; }
+  .card { position:absolute; background:#fff; border:2.5px solid var(--line); border-radius:18px; padding:22px 24px; }
+  .card.phone { background:var(--cream); border-color:#E4DFD2; }
+  .card.cloud { background:var(--mist); border-color:var(--line); }
+  .card.ai { background:#fff; border-color:var(--indigo); }
+  h3 { font-family:Jost, sans-serif; font-weight:300; font-size:38px; line-height:1.1; margin-bottom:12px; display:flex; align-items:center; gap:14px; }
+  .n { flex:none; width:46px; height:46px; border-radius:50%; background:var(--indigo); color:#fff; font:600 26px Inter; display:flex; align-items:center; justify-content:center; }
+  ul { list-style:none; }
+  li { font-size:23px; line-height:1.38; margin:5px 0; padding-left:20px; position:relative; }
+  li::before { content:""; position:absolute; left:2px; top:13px; width:8px; height:8px; border-radius:50%; background:var(--lav); }
+  .tag { position:absolute; font:600 19px Inter; letter-spacing:2.5px; color:var(--indigo); text-transform:uppercase; }
+  .group { position:absolute; border:2.5px dashed var(--lav); border-radius:26px; }
+  .band { position:absolute; border-radius:22px; background:#FAFAFE; border:2.5px solid var(--line); }
+  .chip { position:absolute; background:#fff; border:2.5px solid var(--line); border-radius:14px; padding:14px 18px; font-size:22px; line-height:1.3; }
+  .chip b { display:block; font-weight:600; font-size:23px; margin-bottom:2px; }
+  .big { font-family:Jost, sans-serif; font-weight:300; font-size:64px; color:var(--indigo); line-height:1; }
+  .lbl { position:absolute; font-size:20px; color:var(--muted); background:#fff; padding:2px 8px; }
+  svg { position:absolute; left:0; top:0; }
+</style></head><body>
+
+<!-- section tags -->
+<div class="tag" style="left:44px; top:20px;">On the phone</div>
+<div class="tag" style="left:1404px; top:20px;">Back on the phone</div>
+
+<!-- ② Screen group outline -->
+<div class="group" style="left:424px; top:40px; width:900px; height:640px;"></div>
+<div style="position:absolute; left:446px; top:20px; background:#fff; padding:0 12px; display:flex; align-items:center; gap:12px; font-family:Jost, sans-serif; font-weight:300; font-size:34px;"><span class="n" style="width:40px; height:40px; font-size:22px;">2</span>Screen <span style="font-family:Inter; font-size:20px; color:var(--muted);">on Google Cloud Run (Singapore) · about 4 seconds</span></div>
+
+<!-- ① Capture -->
+<div class="card phone" style="left:40px; top:70px; width:330px; height:590px;">
+  <h3><span class="n">1</span>Capture</h3>
+  <ul>
+    <li>"What are you checking?" first</li>
+    <li>Camera with a square guide</li>
+    <li>Live light and steadiness check</li>
+    <li>Optional questions: how long, itchy, changing</li>
+    <li>English, Malay, Chinese</li>
+    <li>Android and iPhone (Flutter)</li>
+  </ul>
+</div>
+
+<!-- Backend API -->
+<div class="card cloud" style="left:450px; top:90px; width:330px; height:570px;">
+  <h3>Backend API</h3>
+  <ul>
+    <li>FastAPI (Python)</li>
+    <li>Log-in and versioned PDPA consent</li>
+    <li>Sends the photo to the model and to Claude at the same time</li>
+    <li>Applies the result rules</li>
+  </ul>
+</div>
+
+<!-- Claude check -->
+<div class="card ai" style="left:870px; top:90px; width:430px; height:270px;">
+  <h3>Claude check</h3>
+  <ul>
+    <li>Claude Haiku 5.5 (Anthropic API)</li>
+    <li>Is it skin? If not: retake</li>
+    <li>Describes what is visible</li>
+    <li>Never changes the result</li>
+  </ul>
+</div>
+
+<!-- Lumis v3 model -->
+<div class="card ai" style="left:870px; top:390px; width:430px; height:270px;">
+  <h3>Lumis v3 model</h3>
+  <ul>
+    <li>MedSigLIP image encoder (ONNX)</li>
+    <li>Classifier: acne, eczema, psoriasis, scabies, fungal</li>
+    <li>Calibrated confidence</li>
+  </ul>
+</div>
+
+<!-- ③ Explain -->
+<div class="card phone" style="left:1400px; top:70px; width:440px; height:590px;">
+  <h3><span class="n">3</span>Explain</h3>
+  <ul>
+    <li>Closest condition</li>
+    <li>Confidence: High · Low · Inconclusive, never a percentage</li>
+    <li>Claude's plain description</li>
+    <li>Uncertain results point to a doctor</li>
+    <li>"Screening aid, not a diagnosis"</li>
+    <li>PDF to share with a doctor</li>
+  </ul>
+</div>
+
+<!-- ④ Refer -->
+<div class="card phone" style="left:1920px; top:70px; width:440px; height:590px;">
+  <h3><span class="n">4</span>Refer</h3>
+  <ul>
+    <li>73 Klang Valley dermatology places (PDM directory)</li>
+    <li>Map and list, nearest first</li>
+    <li>Location used to sort, never stored</li>
+    <li>Call, directions, website</li>
+    <li>Lower-cost government option</li>
+  </ul>
+</div>
+
+<!-- Data & security (under backend) -->
+<div class="tag" style="left:640px; top:700px;">Data and security</div>
+<div class="chip" style="left:440px; top:738px; width:420px;"><b>Neon PostgreSQL</b>Accounts, consents, results</div>
+<div class="chip" style="left:440px; top:830px; width:420px;"><b>Cloud Storage</b>Photos, only if the user agrees</div>
+<div class="chip" style="left:880px; top:738px; width:420px;"><b>Secret Manager</b>API keys, never in the app</div>
+<div class="chip" style="left:880px; top:830px; width:420px;"><b>HTTPS everywhere</b>Delete a result or the whole account</div>
+
+<!-- Model development band -->
+<div class="band" style="left:40px; top:950px; width:1300px; height:250px;"></div>
+<div class="tag" style="left:64px; top:966px;">Model development · offline in Google Colab</div>
+<div class="chip" style="left:64px; top:1004px; width:220px; height:80px; padding-top:8px;"><b>DermNet</b>Clinical photos</div>
+<div class="chip" style="left:64px; top:1094px; width:220px; height:80px; padding-top:8px;"><b>SCIN</b>Phone photos</div>
+<div class="chip" style="left:330px; top:1004px; width:220px; height:170px;"><b>MedSigLIP</b>Image features from a medical model</div>
+<div class="chip" style="left:596px; top:1004px; width:240px; height:170px;"><b>Classifier</b>+ temperature calibration</div>
+<div class="chip" style="left:882px; top:1004px; width:220px; height:170px;"><b>One-time test</b>121 phone photos never used before</div>
+<div class="chip" style="left:1148px; top:1004px; width:170px; height:170px;"><b>Export</b>ONNX file to the server</div>
+
+<!-- Key results panel -->
+<div class="band" style="left:1400px; top:700px; width:960px; height:500px; background:var(--mist);"></div>
+<div class="tag" style="left:1428px; top:720px;">Key results</div>
+<div style="position:absolute; left:1428px; top:762px; width:440px;">
+  <div class="big">69.4%</div>
+  <div style="font-size:23px; line-height:1.38; margin-top:10px;">accuracy on 121 real phone photos, versus <b>45.5%</b> for the first model and <b>55.4%</b> for a general AI asked directly</div>
+</div>
+<div style="position:absolute; left:1900px; top:762px; width:440px;">
+  <div class="big">31% → 56%</div>
+  <div style="font-size:23px; line-height:1.38; margin-top:10px;">accuracy on the darkest skin types <span style="white-space:nowrap">(V–VI, 16 photos)</span>, first model → Lumis v3</div>
+</div>
+<div style="position:absolute; left:1428px; top:975px; width:440px;">
+  <div class="big">190 / 190</div>
+  <div style="font-size:23px; line-height:1.38; margin-top:10px;">non-skin test photos stopped by the Claude skin check</div>
+</div>
+<div style="position:absolute; left:1900px; top:975px; width:440px;">
+  <div class="big">≈ 4 s</div>
+  <div style="font-size:23px; line-height:1.38; margin-top:10px;">median screening time on the server (target: 5 s)</div>
+</div>
+
+<svg width="2400" height="1220" viewBox="0 0 2400 1220">
+  <defs>
+    <marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L12,6 L0,12 z" fill="#4C46D1"/>
+    </marker>
+  </defs>
+  <g stroke="#4C46D1" stroke-width="4" fill="none" marker-end="url(#a)">
+    <path d="M370,365 L444,365"/>
+    <path d="M780,365 L825,365 L825,225 L864,225"/>
+    <path d="M825,365 L825,525 L864,525"/>
+    <path d="M1300,225 L1350,225 L1350,365 L1394,365"/>
+    <path d="M1300,525 L1350,525 L1350,365" marker-end="none"/>
+    <path d="M1840,365 L1914,365"/>
+    <path d="M615,660 L615,732"/>
+    <path d="M1233,1004 L1233,932 L1352,932 L1352,692 L1085,692 L1085,666"/>
+    <path d="M284,1044 L304,1044 L304,1089" marker-end="none"/>
+    <path d="M284,1134 L304,1134 L304,1089 L324,1089"/>
+    <path d="M550,1089 L590,1089"/>
+    <path d="M836,1089 L876,1089"/>
+    <path d="M1102,1089 L1142,1089"/>
+  </g>
+</svg>
+<div class="lbl" style="left:372px; top:325px;">photo</div>
+<div class="lbl" style="left:1244px; top:956px; font-size:18px; background:#FAFAFE;">model files</div>
+<div class="lbl" style="left:1846px; top:325px;">then</div>
+</body></html>

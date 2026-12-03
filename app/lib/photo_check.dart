@@ -36,7 +36,7 @@ class LiveChecker {
   DateTime _lastRun = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Returns a new result about every 400 ms, otherwise null (the frame is skipped).
-  LiveCheck? analyze(CameraImage image, {double frameFraction = 0.8}) {
+  LiveCheck? analyze(CameraImage image, {double frameFraction = 0.75}) {
     final now = DateTime.now();
     if (now.difference(_lastRun) < const Duration(milliseconds: 400)) return null;
     _lastRun = now;
