@@ -212,31 +212,50 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   ? const CircularProgressIndicator(color: _lavender)
                   // A square window on the middle of the camera picture, as wide as the screen allows. Showing the
                   // whole tall 16:9 picture left a narrow strip on most phones, with a small frame and a hint that
-                  // did not fit (2026-11-30). The guide inside is still the part that is kept: 80% of the shorter
-                  // side, centered, exactly as cropToFrame cuts it.
+                  // did not fit (2026-11-30). The guide inside is still the part that is kept: frameFraction of the
+                  // shorter side, centered, exactly as cropToFrame cuts it.
+                  // The hint sits above the window and the light/steadiness chips below it, so they never cover
+                  // the guide (they sat on its edges on an iPhone, 2026-12-03). Both slots keep their height, so
+                  // the window does not jump when a hint comes and goes, and shrink their content if it is taller.
                   : LayoutBuilder(builder: (context, box) {
-                      final side = math.max(120.0, math.min(box.maxWidth - 40, box.maxHeight - 12));
-                      return SizedBox.square(
-                        dimension: side,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Stack(fit: StackFit.expand, children: [
-                            FittedBox(
-                              fit: BoxFit.cover,
-                              clipBehavior: Clip.hardEdge,
-                              child: SizedBox(
-                                width: side,
-                                height: side * c.value.aspectRatio, // upright preview: taller than wide
-                                child: CameraPreview(c),
+                      const hintSlot = 56.0, statusSlot = 30.0, gap = 8.0;
+                      final side = math.max(
+                          120.0, math.min(box.maxWidth - 56, box.maxHeight - hintSlot - statusSlot - 2 * gap - 8));
+                      Widget slot(double height, Alignment align, Widget? child) => SizedBox(
+                            width: side,
+                            height: height,
+                            child: child == null
+                                ? null
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: align,
+                                    child: ConstrainedBox(constraints: BoxConstraints(maxWidth: side), child: child),
+                                  ),
+                          );
+                      return Column(mainAxisSize: MainAxisSize.min, children: [
+                        slot(hintSlot, Alignment.bottomCenter, _streaming && hint != null ? _HintChip(hint) : null),
+                        const SizedBox(height: gap),
+                        SizedBox.square(
+                          dimension: side,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Stack(fit: StackFit.expand, children: [
+                              FittedBox(
+                                fit: BoxFit.cover,
+                                clipBehavior: Clip.hardEdge,
+                                child: SizedBox(
+                                  width: side,
+                                  height: side * c.value.aspectRatio, // upright preview: taller than wide
+                                  child: CameraPreview(c),
+                                ),
                               ),
-                            ),
-                            const CustomPaint(painter: _FramePainter()),
-                            if (_streaming && hint != null)
-                              Positioned(left: 12, right: 12, top: 10, child: Center(child: _HintChip(hint))),
-                            if (_streaming) Positioned(left: 0, right: 0, bottom: 8, child: _StatusRow(_check)),
-                          ]),
+                              const CustomPaint(painter: _FramePainter()),
+                            ]),
+                          ),
                         ),
-                      );
+                        const SizedBox(height: gap),
+                        slot(statusSlot, Alignment.topCenter, _streaming ? _StatusRow(_check) : null),
+                      ]);
                     }),
         ),
       ),
@@ -326,7 +345,12 @@ class _HintChip extends StatelessWidget {
           const Icon(Icons.wb_sunny_outlined, size: 16, color: warn),
           const SizedBox(width: 10),
           // Wraps instead of running off the side (it overflowed by 92 px on a 360-wide phone, 2026-11-30).
-          Flexible(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFFF3EFE6)))),
+          Flexible(
+            child: Text(text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFFF3EFE6))),
+          ),
         ]),
       ),
     );
@@ -360,7 +384,7 @@ class _StatusRow extends StatelessWidget {
       LightLevel.dark => chip(s.tooDark, false),
       LightLevel.bright => chip(s.tooBright, false),
     };
-    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+    return Row(mainAxisSize: MainAxisSize.min, children: [
       light,
       chip(check.steady ? s.steady : s.moving, check.steady),
     ]);

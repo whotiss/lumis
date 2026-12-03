@@ -208,6 +208,7 @@ class _ResultScreenState extends State<ResultScreen> {
             '${tr.screenedWith(when, s.modelVersion)}'
             '${e?.inYourPhoto != null ? ' ${tr.writtenByClaude}' : ''}',
             style: t.bodySmall,
+            textAlign: TextAlign.center,
           ),
           if (!widget.fromHistory) ...[
             const SizedBox(height: 16),
@@ -303,17 +304,24 @@ class _Answers extends StatelessWidget {
     final p = context.palette;
     final s = context.s;
     String yn(bool? v) => v == null ? s.notAnswered : (v ? s.yes : s.no);
+    // Three equal columns, each centered, with a gap so a long answer ("Less than a week") wraps instead of
+    // running into the next one (2026-12-03, iPhone).
     Widget item(String q, String a) => Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(q, style: TextStyle(fontSize: 12, color: p.faint)),
-            const SizedBox(height: 2),
-            Text(a, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.ink)),
-          ]),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(children: [
+              Text(q, style: TextStyle(fontSize: 12, color: p.faint), textAlign: TextAlign.center),
+              const SizedBox(height: 4),
+              Text(a,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.3, color: p.ink),
+                  textAlign: TextAlign.center),
+            ]),
+          ),
         );
     return Panel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      child: Column(children: [
         SectionLabel(s.yourAnswers),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           item(s.answerHowLong, s.duration(d.duration)),
           item(s.answerItchy, yn(d.itchy)),

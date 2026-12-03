@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root {
+    --navy:#223B72; --yellow:#FFDE59; --pink:#FAA6D0; --ink:#1B2440; --muted:#5B6478;
+    --phone:#FFF3F8; --phoneline:#F4CDE0; --cloud:#EEF2FA; --cloudline:#D3DCEE; --dot:#7F93C9;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:2400px; height:1230px; background:#fff; font-family:Inter, sans-serif; color:var(--ink); position:relative; overflow:hidden; }
+  .card { position:absolute; border:3px solid var(--cloudline); border-radius:20px; padding:20px 24px; background:#fff; }
+  .card.phone { background:var(--phone); border-color:var(--phoneline); }
+  .card.cloud { background:var(--cloud); border-color:var(--cloudline); }
+  .card.ai { background:#fff; border-color:var(--navy); }
+  h3 { font-family:"Inter Display", Inter, sans-serif; font-weight:600; font-size:35px; line-height:1.1; margin-bottom:12px; display:flex; align-items:center; gap:14px; color:var(--navy); }
+  .n { flex:none; width:46px; height:46px; border-radius:50%; background:var(--navy); color:#fff; font:700 26px Inter; display:flex; align-items:center; justify-content:center; }
+  ul { list-style:none; }
+  li { font-size:23px; line-height:1.36; margin:4px 0; padding-left:22px; position:relative; }
+  li::before { content:""; position:absolute; left:2px; top:12px; width:9px; height:9px; border-radius:50%; background:var(--dot); }
+  .tag { position:absolute; font:700 19px Inter; letter-spacing:2.6px; color:var(--navy); text-transform:uppercase; }
+  .group { position:absolute; border:3px dashed #9FB0D9; border-radius:28px; }
+  .band { position:absolute; border-radius:22px; background:#FAFBFE; border:3px solid var(--cloudline); }
+  .chip { position:absolute; background:#fff; border:2.5px solid var(--cloudline); border-radius:14px; padding:10px 16px; font-size:21px; line-height:1.28; }
+  .chip b { display:block; font-weight:700; font-size:22px; color:var(--navy); }
+  .lbl { position:absolute; font-size:20px; color:var(--muted); background:#fff; padding:1px 8px; }
+  svg { position:absolute; left:0; top:0; }
+
+  /* results */
+  .results { position:absolute; left:4px; top:760px; width:2392px; height:466px; border-radius:30px;
+             background:linear-gradient(135deg, #223B72 0%, #2B4A8C 100%); color:#fff; }
+  .rtag { position:absolute; font:700 20px Inter; letter-spacing:3px; color:var(--pink); text-transform:uppercase; }
+  .headline { position:absolute; font-family:"Inter Display", Inter, sans-serif; font-weight:700; font-size:46px; line-height:1.1; color:#fff; }
+  .headline em { font-style:normal; color:var(--yellow); }
+  .row { position:absolute; left:44px; height:84px; width:1220px; color:#fff; }
+  .row .name { position:absolute; left:0; top:4px; width:300px; font:700 30px Inter; line-height:1.1; }
+  .row .sub { display:block; font:500 19px Inter; color:rgba(255,255,255,.72); margin-top:6px; letter-spacing:.2px; }
+  .row .track { position:absolute; left:320px; top:14px; width:640px; height:56px; border-radius:12px; background:rgba(255,255,255,.08); }
+  .row .bar { position:absolute; left:320px; top:14px; height:56px; border-radius:12px; }
+  .row .val { position:absolute; top:-2px; font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:70px; line-height:1; letter-spacing:-1px; }
+  .divider { position:absolute; left:1215px; top:800px; width:2px; height:386px; background:rgba(255,255,255,.18); }
+  .stat { position:absolute; width:520px; }
+  .stat .num { font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:92px; line-height:1; letter-spacing:-1.5px; color:var(--yellow); white-space:nowrap; }
+  .stat .num .arr { color:var(--pink); font-weight:600; margin:0 10px; }
+  .stat .num .from { color:rgba(255,255,255,.55); }
+  .stat .txt { margin-top:12px; font-size:23px; line-height:1.36; color:rgba(255,255,255,.92); }
+  .stat .txt b { color:#fff; }
+</style></head><body>
+
+<!-- ============ TOP: how a screening works ============ -->
+<div class="tag" style="left:8px; top:2px;">On the phone</div>
+<div class="tag" style="left:1458px; top:2px;">Back on the phone</div>
+
+<div class="group" style="left:430px; top:16px; width:988px; height:458px;"></div>
+<div style="position:absolute; left:452px; top:0px; background:#fff; padding:0 12px; display:flex; align-items:center; gap:12px; font-family:'Inter Display', Inter; font-weight:600; font-size:33px; color:var(--navy);"><span class="n" style="width:40px; height:40px; font-size:22px;">2</span>Screen <span style="font-family:Inter; font-weight:400; font-size:20px; color:var(--muted);">on Google Cloud Run (Singapore) · about 4 seconds</span></div>
+
+<!-- 1 Capture -->
+<div class="card phone" style="left:4px; top:44px; width:380px; height:410px;">
+  <h3><span class="n">1</span>Capture</h3>
+  <ul>
+    <li>Asks what you are checking first</li>
+    <li>Square camera guide, light and steadiness check</li>
+    <li>Optional questions: how long, itchy, changing</li>
+    <li>English, Malay, Chinese · Android and iPhone</li>
+  </ul>
+</div>
+
+<!-- Backend API -->
+<div class="card cloud" style="left:456px; top:44px; width:360px; height:410px;">
+  <h3>Backend API</h3>
+  <ul>
+    <li>FastAPI (Python)</li>
+    <li>Log-in and PDPA consent</li>
+    <li>Sends the photo to the model and to Claude at the same time</li>
+    <li>Applies the result rules</li>
+  </ul>
+</div>
+
+<!-- Claude check -->
+<div class="card ai" style="left:878px; top:44px; width:516px; height:198px;">
+  <h3>Claude check</h3>
+  <ul>
+    <li>Claude Haiku 5.5 (Anthropic API)</li>
+    <li>Is it skin? If not: retake</li>
+    <li>Explains, never changes the result</li>
+  </ul>
+</div>
+
+<!-- Lumis v3 model -->
+<div class="card ai" style="left:878px; top:256px; width:516px; height:198px;">
+  <h3>Lumis model</h3>
+  <ul>
+    <li>MedSigLIP medical image encoder</li>
+    <li>Classifier for 5 skin conditions</li>
+    <li>Calibrated confidence</li>
+  </ul>
+</div>
+
+<!-- 3 Explain -->
+<div class="card phone" style="left:1454px; top:44px; width:452px; height:410px;">
+  <h3><span class="n">3</span>Explain</h3>
+  <ul>
+    <li>Closest condition</li>
+    <li>Confidence: High, Low or Inconclusive</li>
+    <li>Plain-language description</li>
+    <li>Unsure results point to a doctor</li>
+    <li>PDF to share with a doctor</li>
+  </ul>
+</div>
+
+<!-- 4 Refer -->
+<div class="card phone" style="left:1944px; top:44px; width:452px; height:410px;">
+  <h3><span class="n">4</span>Refer</h3>
+  <ul>
+    <li>73 Klang Valley dermatology clinics</li>
+    <li>Map and list, nearest first</li>
+    <li>Location used to sort, never stored</li>
+    <li>Call, directions, website</li>
+  </ul>
+</div>
+
+<!-- Model development band -->
+<div class="band" style="left:4px; top:500px; width:1414px; height:232px;"></div>
+<div class="tag" style="left:28px; top:516px;">Model development · offline in Google Colab</div>
+<div class="chip" style="left:28px; top:554px; width:232px; height:76px;"><b>DermNet</b>Clinical photos</div>
+<div class="chip" style="left:28px; top:640px; width:232px; height:76px;"><b>SCIN</b>Phone photos</div>
+<div class="chip" style="left:304px; top:554px; width:250px; height:162px;"><b>MedSigLIP</b>Image features from a medical model</div>
+<div class="chip" style="left:598px; top:554px; width:250px; height:162px;"><b>Classifier</b>+ confidence calibration</div>
+<div class="chip" style="left:892px; top:554px; width:270px; height:162px;"><b>One-time test</b>121 phone photos never used before</div>
+<div class="chip" style="left:1206px; top:554px; width:188px; height:162px;"><b>Export</b>Model file to the server</div>
+
+<!-- Data and security band -->
+<div class="band" style="left:1454px; top:500px; width:942px; height:232px;"></div>
+<div class="tag" style="left:1478px; top:516px;">Data and security</div>
+<div class="chip" style="left:1478px; top:554px; width:436px; height:76px;"><b>Neon PostgreSQL</b>Accounts, consents, results</div>
+<div class="chip" style="left:1936px; top:554px; width:436px; height:76px;"><b>Secret Manager</b>API keys, never in the app</div>
+<div class="chip" style="left:1478px; top:640px; width:436px; height:76px;"><b>Cloud Storage</b>Photos only if the user agrees</div>
+<div class="chip" style="left:1936px; top:640px; width:436px; height:76px;"><b>HTTPS everywhere</b>Delete a result or the account</div>
+
+<svg width="2400" height="1230" viewBox="0 0 2400 1230">
+  <defs>
+    <marker id="a" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L14,7 L0,14 z" fill="#223B72"/>
+    </marker>
+  </defs>
+  <g stroke="#223B72" stroke-width="4.5" fill="none" marker-end="url(#a)">
+    <path d="M384,249 L450,249"/>
+    <path d="M816,249 L846,249 L846,143 L872,143"/>
+    <path d="M846,249 L846,355 L872,355"/>
+    <path d="M1394,143 L1424,143 L1424,249 L1448,249"/>
+    <path d="M1394,355 L1424,355 L1424,249" marker-end="none"/>
+    <path d="M1906,249 L1938,249"/>
+    <path d="M1300,554 L1300,462"/>
+    <path d="M260,592 L282,592 L282,635" marker-end="none"/>
+    <path d="M260,678 L282,678 L282,635 L298,635"/>
+    <path d="M554,635 L592,635"/>
+    <path d="M848,635 L886,635"/>
+    <path d="M1162,635 L1200,635"/>
+  </g>
+</svg>
+<div class="lbl" style="left:1310px; top:470px; font-size:18px;">model file</div>
+
+<!-- ============ BOTTOM: results ============ -->
+<div class="results"></div>
+<div class="rtag" style="left:48px; top:792px;">Results · 121 real phone photos never used in training</div>
+<div class="headline" style="left:46px; top:830px;"><em>14 points</em> more accurate than asking Claude directly</div>
+
+<div class="row" style="top:920px;">
+  <div class="name">Lumis<span class="sub">medical model + Claude check</span></div>
+  <div class="track"></div>
+  <div class="bar" style="width:444px; background:var(--yellow);"></div>
+  <div class="val" style="left:786px; color:var(--yellow);">69.4%</div>
+</div>
+<div class="row" style="top:1018px;">
+  <div class="name">Claude alone<span class="sub">Haiku 5.5, same photos</span></div>
+  <div class="track"></div>
+  <div class="bar" style="width:355px; background:var(--pink);"></div>
+  <div class="val" style="left:697px; color:#fff;">55.4%</div>
+</div>
+<div class="row" style="top:1116px;">
+  <div class="name">First model<span class="sub">EfficientNet-B0 (v1)</span></div>
+  <div class="track"></div>
+  <div class="bar" style="width:291px; background:rgba(255,255,255,.42);"></div>
+  <div class="val" style="left:633px; color:rgba(255,255,255,.7);">45.5%</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="stat" style="left:1265px; top:800px;">
+  <div class="num">88%</div>
+  <div class="txt">correct when Lumis says <b>High confidence</b> (68% of photos)</div>
+</div>
+<div class="stat" style="left:1835px; top:800px;">
+  <div class="num">190/190</div>
+  <div class="txt">non-skin photos stopped by the Claude skin check</div>
+</div>
+<div class="stat" style="left:1265px; top:1012px;">
+  <div class="num"><span class="from">43%</span><span class="arr">→</span>80%</div>
+  <div class="txt"><b>Medium skin</b> (types III–IV, 54 photos), first model → Lumis</div>
+</div>
+<div class="stat" style="left:1835px; top:1012px;">
+  <div class="num"><span class="from">31%</span><span class="arr">→</span>56%</div>
+  <div class="txt"><b>Darker skin</b> (types V–VI, 16 photos), first model → Lumis</div>
+</div>
+
+</body></html>
