@@ -2,8 +2,8 @@
 <html><head><meta charset="utf-8">
 <style>
   :root {
-    --navy:#223B72; --yellow:#FFDE59; --pink:#FAA6D0; --ink:#1B2440; --muted:#5B6478;
-    --phone:#FFF3F8; --phoneline:#F4CDE0; --cloud:#EEF2FA; --cloudline:#D3DCEE; --dot:#7F93C9;
+    --navy:#4C46D1; --ink:#1C1B3A; --body:#3A3958; --muted:#5E5C7A; --lav:#A9A6F2; --lavlite:#D3D1FF;
+    --phone:#FBF9F4; --phoneline:#E6E1D6; --cloud:#F3F1FF; --cloudline:#DEDAF7; --dot:#A9A6F2;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { width:2400px; height:1230px; background:#fff; font-family:Inter, sans-serif; color:var(--ink); position:relative; overflow:hidden; }
@@ -11,37 +11,42 @@
   .card.phone { background:var(--phone); border-color:var(--phoneline); }
   .card.cloud { background:var(--cloud); border-color:var(--cloudline); }
   .card.ai { background:#fff; border-color:var(--navy); }
-  h3 { font-family:"Inter Display", Inter, sans-serif; font-weight:600; font-size:35px; line-height:1.1; margin-bottom:12px; display:flex; align-items:center; gap:14px; color:var(--navy); }
-  .n { flex:none; width:46px; height:46px; border-radius:50%; background:var(--navy); color:#fff; font:700 26px Inter; display:flex; align-items:center; justify-content:center; }
+  .card.model { background:linear-gradient(160deg,#5B55E0 0%,#423CC4 100%); border:none; color:#fff;
+                box-shadow:0 10px 30px rgba(76,70,209,.28); }
+  .card.model h3 { color:#fff; }
+  .card.model li::before { background:var(--lavlite); }
+  h3 { font-family:Jost, sans-serif; font-weight:300; font-size:40px; line-height:1.05; margin-bottom:12px; display:flex; align-items:center; gap:14px; color:var(--ink); }
+  .n { flex:none; width:46px; height:46px; border-radius:50%; background:linear-gradient(160deg,#5B55E0,#423CC4); color:#fff; font:700 26px Inter; display:flex; align-items:center; justify-content:center; }
   ul { list-style:none; }
-  li { font-size:23px; line-height:1.36; margin:4px 0; padding-left:22px; position:relative; }
+  li { font-size:23px; color:inherit; line-height:1.36; margin:4px 0; padding-left:22px; position:relative; }
   li::before { content:""; position:absolute; left:2px; top:12px; width:9px; height:9px; border-radius:50%; background:var(--dot); }
-  .tag { position:absolute; font:700 19px Inter; letter-spacing:2.6px; color:var(--navy); text-transform:uppercase; }
-  .group { position:absolute; border:3px dashed #9FB0D9; border-radius:28px; }
-  .band { position:absolute; border-radius:22px; background:#FAFBFE; border:3px solid var(--cloudline); }
-  .chip { position:absolute; background:#fff; border:2.5px solid var(--cloudline); border-radius:14px; padding:10px 16px; font-size:21px; line-height:1.28; }
-  .chip b { display:block; font-weight:700; font-size:22px; color:var(--navy); }
+  .tag { position:absolute; font:700 19px Inter; letter-spacing:2.6px; color:var(--muted); text-transform:uppercase; }
+  .group { position:absolute; border:3px dashed #C4C0F2; border-radius:28px; }
+  .band { position:absolute; border-radius:22px; background:#FBF9F4; border:3px solid #E6E1D6; }
+  .chip { position:absolute; background:#fff; border:2.5px solid #E6E1D6; color:var(--body); border-radius:14px; padding:10px 16px; font-size:21px; line-height:1.28; }
+  .chip b { display:block; font-weight:700; font-size:22px; color:var(--ink); }
   .lbl { position:absolute; font-size:20px; color:var(--muted); background:#fff; padding:1px 8px; }
   svg { position:absolute; left:0; top:0; }
 
   /* results */
   .results { position:absolute; left:4px; top:760px; width:2392px; height:466px; border-radius:30px;
-             background:linear-gradient(135deg, #223B72 0%, #2B4A8C 100%); color:#fff; }
-  .rtag { position:absolute; font:700 20px Inter; letter-spacing:3px; color:var(--pink); text-transform:uppercase; }
-  .headline { position:absolute; font-family:"Inter Display", Inter, sans-serif; font-weight:700; font-size:46px; line-height:1.1; color:#fff; }
-  .headline em { font-style:normal; color:var(--yellow); }
+             background:radial-gradient(900px 420px at 18% 30%, rgba(127,123,255,.22), rgba(127,123,255,0) 70%),
+                        linear-gradient(160deg, #1B1D3B 0%, #0F1022 100%); color:#F3EFE6; }
+  .rtag { position:absolute; font:700 20px Inter; letter-spacing:3px; color:#A9A6FF; text-transform:uppercase; }
+  .headline { position:absolute; font-family:Jost, sans-serif; font-weight:300; font-size:52px; line-height:1.05; color:#F3EFE6; }
+  .headline em { font-style:normal; color:var(--lavlite); font-weight:500; }
   .row { position:absolute; left:44px; height:84px; width:1220px; color:#fff; }
   .row .name { position:absolute; left:0; top:4px; width:300px; font:700 30px Inter; line-height:1.1; }
-  .row .sub { display:block; font:500 19px Inter; color:rgba(255,255,255,.72); margin-top:6px; letter-spacing:.2px; }
-  .row .track { position:absolute; left:320px; top:14px; width:640px; height:56px; border-radius:12px; background:rgba(255,255,255,.08); }
+  .row .sub { display:block; font:500 19px Inter; color:#A6A8C6; margin-top:6px; letter-spacing:.2px; }
+  .row .track { position:absolute; left:320px; top:14px; width:640px; height:56px; border-radius:12px; background:rgba(255,255,255,.06); }
   .row .bar { position:absolute; left:320px; top:14px; height:56px; border-radius:12px; }
   .row .val { position:absolute; top:-2px; font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:70px; line-height:1; letter-spacing:-1px; }
-  .divider { position:absolute; left:1215px; top:800px; width:2px; height:386px; background:rgba(255,255,255,.18); }
+  .divider { position:absolute; left:1215px; top:800px; width:2px; height:386px; background:rgba(201,198,255,.16); }
   .stat { position:absolute; width:520px; }
-  .stat .num { font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:92px; line-height:1; letter-spacing:-1.5px; color:var(--yellow); white-space:nowrap; }
-  .stat .num .arr { color:var(--pink); font-weight:600; margin:0 10px; }
-  .stat .num .from { color:rgba(255,255,255,.55); }
-  .stat .txt { margin-top:12px; font-size:23px; line-height:1.36; color:rgba(255,255,255,.92); }
+  .stat .num { font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:92px; line-height:1; letter-spacing:-1.5px; color:var(--lavlite); white-space:nowrap; }
+  .stat .num .arr { color:#7F7BFF; font-weight:600; margin:0 10px; }
+  .stat .num .from { color:#6E6C88; }
+  .stat .txt { margin-top:12px; font-size:23px; line-height:1.36; color:#E3E1F2; }
   .stat .txt b { color:#fff; }
 </style></head><body>
 
@@ -50,7 +55,7 @@
 <div class="tag" style="left:1458px; top:2px;">Back on the phone</div>
 
 <div class="group" style="left:430px; top:16px; width:988px; height:458px;"></div>
-<div style="position:absolute; left:452px; top:0px; background:#fff; padding:0 12px; display:flex; align-items:center; gap:12px; font-family:'Inter Display', Inter; font-weight:600; font-size:33px; color:var(--navy);"><span class="n" style="width:40px; height:40px; font-size:22px;">2</span>Screen <span style="font-family:Inter; font-weight:400; font-size:20px; color:var(--muted);">on Google Cloud Run (Singapore) · about 4 seconds</span></div>
+<div style="position:absolute; left:452px; top:0px; background:#fff; padding:0 12px; display:flex; align-items:center; gap:12px; font-family:Jost, sans-serif; font-weight:300; font-size:38px; color:var(--ink);"><span class="n" style="width:40px; height:40px; font-size:22px;">2</span>Screen <span style="font-family:Inter; font-weight:400; font-size:20px; color:var(--muted);">on Google Cloud Run (Singapore) · about 4 seconds</span></div>
 
 <!-- 1 Capture -->
 <div class="card phone" style="left:4px; top:44px; width:380px; height:410px;">
@@ -85,12 +90,12 @@
 </div>
 
 <!-- Lumis v3 model -->
-<div class="card ai" style="left:878px; top:256px; width:516px; height:198px;">
-  <h3>Lumis model</h3>
+<div class="card ai model" style="left:878px; top:256px; width:516px; height:198px;">
+  <h3><svg width="40" height="40" viewBox="0 0 100 100" style="position:static; flex:none; overflow:visible"><defs><linearGradient id="sg" x1="0" y1="50" x2="100" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0.3" stop-color="#FFFFFF"/><stop offset="0.8" stop-color="#D3D1FF"/></linearGradient><filter id="sgl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs><path d="M50,4 C52,40 60,48 96,50 C60,52 52,60 50,96 C48,60 40,52 4,50 C40,48 48,40 50,4 Z" fill="#D6D3FF" opacity="0.7" filter="url(#sgl)" transform="translate(50 50) scale(1.3) translate(-50 -50)"/><path d="M50,4 C52,40 60,48 96,50 C60,52 52,60 50,96 C48,60 40,52 4,50 C40,48 48,40 50,4 Z" fill="url(#sg)"/></svg>Lumis model</h3>
   <ul>
     <li>MedSigLIP medical image encoder</li>
     <li>Classifier for 5 skin conditions</li>
-    <li>Calibrated confidence</li>
+    <li>Calibrated High / Low confidence</li>
   </ul>
 </div>
 
@@ -120,12 +125,12 @@
 <!-- Model development band -->
 <div class="band" style="left:4px; top:500px; width:1414px; height:232px;"></div>
 <div class="tag" style="left:28px; top:516px;">Model development · offline in Google Colab</div>
-<div class="chip" style="left:28px; top:554px; width:232px; height:76px;"><b>DermNet</b>Clinical photos</div>
-<div class="chip" style="left:28px; top:640px; width:232px; height:76px;"><b>SCIN</b>Phone photos</div>
-<div class="chip" style="left:304px; top:554px; width:250px; height:162px;"><b>MedSigLIP</b>Image features from a medical model</div>
-<div class="chip" style="left:598px; top:554px; width:250px; height:162px;"><b>Classifier</b>+ confidence calibration</div>
+<div class="chip" style="left:20px; top:554px; width:250px; height:76px; font-size:20px;"><b>DermNet</b>4,541 clinical photos</div>
+<div class="chip" style="left:20px; top:640px; width:250px; height:76px; font-size:20px;"><b>SCIN</b>1,535 phone photos</div>
+<div class="chip" style="left:304px; top:554px; width:250px; height:162px;"><b>MedSigLIP-448</b>Google's medical image model: 1,152 features per photo</div>
+<div class="chip" style="left:598px; top:554px; width:250px; height:162px;"><b>Classifier</b>5 conditions, then calibrated so confidence is honest</div>
 <div class="chip" style="left:892px; top:554px; width:270px; height:162px;"><b>One-time test</b>121 phone photos never used before</div>
-<div class="chip" style="left:1206px; top:554px; width:188px; height:162px;"><b>Export</b>Model file to the server</div>
+<div class="chip" style="left:1206px; top:554px; width:188px; height:162px;"><b>Export</b>ONNX model file to the server</div>
 
 <!-- Data and security band -->
 <div class="band" style="left:1454px; top:500px; width:942px; height:232px;"></div>
@@ -138,10 +143,10 @@
 <svg width="2400" height="1230" viewBox="0 0 2400 1230">
   <defs>
     <marker id="a" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0,0 L14,7 L0,14 z" fill="#223B72"/>
+      <path d="M0,0 L14,7 L0,14 z" fill="#4C46D1"/>
     </marker>
   </defs>
-  <g stroke="#223B72" stroke-width="4.5" fill="none" marker-end="url(#a)">
+  <g stroke="#4C46D1" stroke-width="4.5" fill="none" marker-end="url(#a)">
     <path d="M384,249 L450,249"/>
     <path d="M816,249 L846,249 L846,143 L872,143"/>
     <path d="M846,249 L846,355 L872,355"/>
@@ -149,8 +154,8 @@
     <path d="M1394,355 L1424,355 L1424,249" marker-end="none"/>
     <path d="M1906,249 L1938,249"/>
     <path d="M1300,554 L1300,462"/>
-    <path d="M260,592 L282,592 L282,635" marker-end="none"/>
-    <path d="M260,678 L282,678 L282,635 L298,635"/>
+    <path d="M270,592 L286,592 L286,635" marker-end="none"/>
+    <path d="M270,678 L286,678 L286,635 L298,635"/>
     <path d="M554,635 L592,635"/>
     <path d="M848,635 L886,635"/>
     <path d="M1162,635 L1200,635"/>
@@ -166,20 +171,20 @@
 <div class="row" style="top:920px;">
   <div class="name">Lumis<span class="sub">medical model + Claude check</span></div>
   <div class="track"></div>
-  <div class="bar" style="width:444px; background:var(--yellow);"></div>
-  <div class="val" style="left:786px; color:var(--yellow);">69.4%</div>
+  <div class="bar" style="width:444px; background:linear-gradient(90deg,#D3D1FF,#A9A6FF); box-shadow:0 0 24px rgba(169,166,255,.55);"></div>
+  <div class="val" style="left:786px; color:#D3D1FF;">69.4%</div>
 </div>
 <div class="row" style="top:1018px;">
   <div class="name">Claude alone<span class="sub">Haiku 5.5, same photos</span></div>
   <div class="track"></div>
-  <div class="bar" style="width:355px; background:var(--pink);"></div>
-  <div class="val" style="left:697px; color:#fff;">55.4%</div>
+  <div class="bar" style="width:355px; background:#7D7AC4;"></div>
+  <div class="val" style="left:697px; color:#E3E1F2;">55.4%</div>
 </div>
 <div class="row" style="top:1116px;">
   <div class="name">First model<span class="sub">EfficientNet-B0 (v1)</span></div>
   <div class="track"></div>
-  <div class="bar" style="width:291px; background:rgba(255,255,255,.42);"></div>
-  <div class="val" style="left:633px; color:rgba(255,255,255,.7);">45.5%</div>
+  <div class="bar" style="width:291px; background:#3A3D70;"></div>
+  <div class="val" style="left:633px; color:#8C8EB0;">45.5%</div>
 </div>
 
 <div class="divider"></div>
@@ -189,8 +194,8 @@
   <div class="txt">correct when Lumis says <b>High confidence</b> (68% of photos)</div>
 </div>
 <div class="stat" style="left:1835px; top:800px;">
-  <div class="num">190/190</div>
-  <div class="txt">non-skin photos stopped by the Claude skin check</div>
+  <div class="num"><span class="from">57%</span><span class="arr">→</span>71%</div>
+  <div class="txt"><b>Eczema</b> (77 photos), Claude alone → Lumis</div>
 </div>
 <div class="stat" style="left:1265px; top:1012px;">
   <div class="num"><span class="from">43%</span><span class="arr">→</span>80%</div>
