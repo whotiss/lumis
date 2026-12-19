@@ -117,16 +117,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             onSubmitted: (_) => _confirm(),
           ),
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _busy ? null : _confirm,
-            child: _busy
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(s.confirmEmail),
-          ),
+          LumisButton(label: s.confirmEmail, onPressed: _confirm, busy: _busy),
           const SizedBox(height: 12),
-          OutlinedButton(
+          LumisButton.secondary(
+            label: _wait > 0 ? s.sendNewCodeIn(_wait) : s.sendNewCode,
             onPressed: _busy || _wait > 0 ? null : _resend,
-            child: Text(_wait > 0 ? s.sendNewCodeIn(_wait) : s.sendNewCode),
           ),
           const SizedBox(height: 20),
           Text(s.noEmailHelp, style: muted),

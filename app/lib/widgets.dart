@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
 import 'l10n.dart';
 import 'sparkle.dart';
 import 'theme.dart';
@@ -70,7 +71,7 @@ class SectionLabel extends StatelessWidget {
 
 enum LumisButtonKind { primary, secondary }
 
-/// The main buttons: a glossy indigo (lavender in dark mode) gradient, or a quiet outline.
+/// The main buttons: tinted glass in indigo (lavender in dark mode), or clear glass (v1.2, see glass.dart).
 class LumisButton extends StatelessWidget {
   const LumisButton({
     super.key,
@@ -98,7 +99,6 @@ class LumisButton extends StatelessWidget {
     final primary = kind == LumisButtonKind.primary;
     final enabled = onPressed != null && !busy;
     final fg = primary ? p.onButton : p.ink;
-    final r = BorderRadius.circular(8);
     final h = height ?? (primary ? 54.0 : 50.0);
     final child = busy
         ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
@@ -115,24 +115,14 @@ class LumisButton extends StatelessWidget {
       enabled: enabled,
       child: Opacity(
         opacity: enabled || busy ? 1 : 0.45,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: primary ? p.buttonGradient : null,
-            borderRadius: r,
-            border: primary ? null : Border.all(color: p.secondaryBorder),
-            boxShadow: primary
-                ? [
-                    BoxShadow(
-                        color: (p.isDark ? p.buttonBottom : p.accent).withValues(alpha: 0.26),
-                        blurRadius: 22,
-                        offset: const Offset(0, 8)),
-                  ]
-                : null,
-          ),
+        child: GlassSurface(
+          radius: 14,
+          tinted: primary,
+          gradient: primary ? p.buttonGradient : null,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: r,
+              borderRadius: BorderRadius.circular(14),
               onTap: enabled ? onPressed : null,
               child: SizedBox(height: h, child: Center(child: child)),
             ),
@@ -143,7 +133,7 @@ class LumisButton extends StatelessWidget {
   }
 }
 
-/// A 44 × 44 bordered square with an icon (back, settings, light/dark).
+/// A 44 × 44 clear-glass square with an icon (back, settings, light/dark).
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed});
   final IconData icon;
@@ -160,16 +150,12 @@ class SquareIconButton extends StatelessWidget {
         label: tooltip,
         child: SizedBox.square(
           dimension: 44,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: p.cardGradient,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: p.border),
-            ),
+          child: GlassSurface(
+            radius: 12,
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 onTap: onPressed,
                 child: Icon(icon, size: 19, color: p.ink),
               ),

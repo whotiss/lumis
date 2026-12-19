@@ -148,11 +148,10 @@ class _ConsentScreenState extends State<ConsentScreen> {
                           subtitle: Text(item.required ? s.requiredLabel : s.optional),
                         ),
                       const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: _canContinue && !_busy ? _continue : null,
-                        child: _busy
-                            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(widget.mode == ConsentMode.register ? s.continueLabel : s.iAgree),
+                      LumisButton(
+                        label: widget.mode == ConsentMode.register ? s.continueLabel : s.iAgree,
+                        onPressed: _canContinue ? _continue : null,
+                        busy: _busy,
                       ),
                     ],
                   ],

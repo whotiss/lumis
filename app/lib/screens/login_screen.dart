@@ -76,12 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(s.logIn),
-              ),
+              LumisButton(label: s.logIn, onPressed: _submit, busy: _busy),
             ],
           ),
         ),
