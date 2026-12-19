@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root {
+    --navy:#4C46D1; --ink:#1C1B3A; --body:#3A3958; --muted:#5E5C7A; --lav:#A9A6F2; --lavlite:#D3D1FF;
+    --phone:#FBF9F4; --phoneline:#E6E1D6; --cloud:#F3F1FF; --cloudline:#DEDAF7; --dot:#A9A6F2;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1420px; height:1230px; background:#fff; font-family:Inter, sans-serif; color:var(--ink); position:relative; overflow:hidden; }
+  .card { position:absolute; border:3px solid var(--cloudline); border-radius:20px; padding:20px 24px; background:#fff; }
+  .card.phone { background:var(--phone); border-color:var(--phoneline); }
+  .card.cloud { background:var(--cloud); border-color:var(--cloudline); }
+  .card.ai { background:#fff; border-color:var(--navy); }
+  .card.model { background:linear-gradient(160deg,#5B55E0 0%,#423CC4 100%); border:none; color:#fff;
+                box-shadow:0 10px 30px rgba(76,70,209,.28); }
+  .card.model h3 { color:#fff; }
+  .card.model li::before { background:var(--lavlite); }
+  h3 { font-family:Jost, sans-serif; font-weight:300; font-size:40px; line-height:1.05; margin-bottom:12px; display:flex; align-items:center; gap:14px; color:var(--ink); }
+  .n { flex:none; width:46px; height:46px; border-radius:50%; background:linear-gradient(160deg,#5B55E0,#423CC4); color:#fff; font:700 26px Inter; display:flex; align-items:center; justify-content:center; }
+  ul { list-style:none; }
+  li { font-size:23px; color:inherit; line-height:1.36; margin:4px 0; padding-left:22px; position:relative; }
+  li::before { content:""; position:absolute; left:2px; top:12px; width:9px; height:9px; border-radius:50%; background:var(--dot); }
+  .tag { position:absolute; font:700 19px Inter; letter-spacing:2.6px; color:var(--muted); text-transform:uppercase; }
+  .group { position:absolute; border:3px dashed #C4C0F2; border-radius:28px; }
+  .band { position:absolute; border-radius:22px; background:#FBF9F4; border:3px solid #E6E1D6; }
+  .chip { position:absolute; background:#fff; border:2.5px solid #E6E1D6; color:var(--body); border-radius:14px; padding:10px 16px; font-size:21px; line-height:1.28; }
+  .chip b { display:block; font-weight:700; font-size:22px; color:var(--ink); }
+  .lbl { position:absolute; font-size:20px; color:var(--muted); background:#fff; padding:1px 8px; }
+  svg { position:absolute; left:0; top:0; }
+
+  /* results */
+  .results { position:absolute; left:4px; top:760px; width:2392px; height:466px; border-radius:30px;
+             background:radial-gradient(900px 420px at 18% 30%, rgba(127,123,255,.22), rgba(127,123,255,0) 70%),
+                        linear-gradient(160deg, #1B1D3B 0%, #0F1022 100%); color:#F3EFE6; }
+  .rtag { position:absolute; font:700 20px Inter; letter-spacing:3px; color:#A9A6FF; text-transform:uppercase; }
+  .headline { position:absolute; font-family:Jost, sans-serif; font-weight:300; font-size:52px; line-height:1.05; color:#F3EFE6; }
+  .headline em { font-style:normal; color:var(--lavlite); font-weight:500; }
+  .row { position:absolute; left:44px; height:84px; width:1220px; color:#fff; }
+  .row .name { position:absolute; left:0; top:4px; width:300px; font:700 30px Inter; line-height:1.1; }
+  .row .sub { display:block; font:500 19px Inter; color:#A6A8C6; margin-top:6px; letter-spacing:.2px; }
+  .row .track { position:absolute; left:320px; top:14px; width:640px; height:56px; border-radius:12px; background:rgba(255,255,255,.06); }
+  .row .bar { position:absolute; left:320px; top:14px; height:56px; border-radius:12px; }
+  .row .val { position:absolute; top:-2px; font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:70px; line-height:1; letter-spacing:-1px; }
+  .divider { position:absolute; left:1215px; top:800px; width:2px; height:386px; background:rgba(201,198,255,.16); }
+  .stat { position:absolute; width:520px; }
+  .stat .num { font-family:"Inter Display", Inter, sans-serif; font-weight:800; font-size:92px; line-height:1; letter-spacing:-1.5px; color:var(--lavlite); white-space:nowrap; }
+  .stat .num .arr { color:#7F7BFF; font-weight:600; margin:0 10px; }
+  .stat .num .from { color:#6E6C88; }
+  .stat .txt { margin-top:12px; font-size:23px; line-height:1.36; color:#E3E1F2; }
+  .stat .txt b { color:#fff; }
+</style>
+<style>
+  /* one type scale for the whole diagram */
+  .row { width:700px; }
+  .row .name { width:250px; font-size:28px; }
+  .row .sub { font-size:18px; }
+  .row .track { left:262px; width:280px; height:50px; top:12px; }
+  .row .bar { left:262px; height:50px; top:12px; }
+  .row .val { font-size:54px; top:2px; }
+  .stat { width:320px; }
+  .stat .num { font-size:52px; }
+  .stat .num .arr { margin:0 6px; }
+  .stat .txt { font-size:20px; margin-top:8px; line-height:1.34; }
+  .headline { font-size:46px; }
+
+  .step { position:absolute; top:0; display:flex; align-items:center; gap:10px; font-family:Jost, sans-serif; font-weight:300; font-size:34px; color:var(--ink); line-height:1; height:42px; }
+  .step .n { width:38px; height:38px; font-size:21px; }
+  .capt { position:absolute; top:476px; font-size:19px; line-height:1.38; color:var(--body); }
+  .phone { position:absolute; top:60px; width:205px; height:400px; border-radius:30px; background:#1C1B3A; padding:6px; box-shadow:0 10px 26px rgba(28,27,58,.20); }
+  .phone img { display:block; width:193px; height:388px; border-radius:24px; object-fit:cover; object-position:top; }
+  .card { padding:16px 20px; border-radius:18px; }
+  .card h3 { font-size:29px; margin-bottom:8px; gap:10px; }
+  .card li { font-size:19px; line-height:1.34; margin:3px 0; padding-left:20px; }
+  .card li::before { top:10px; width:8px; height:8px; }
+  .ic { position:absolute; right:12px; top:12px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .alab { position:absolute; font:600 16px Inter; color:#4C46D1; background:#fff; padding:0 3px; }
+  .tag { font-size:17px; letter-spacing:2.4px; display:flex; align-items:center; gap:8px; }
+  .chip { border-radius:14px; padding:12px 16px; }
+  .chip.dev { font-size:17px; line-height:1.3; }
+  .chip.dev b { font-size:19px; white-space:nowrap; display:flex; align-items:center; gap:7px; margin-bottom:4px; }
+  .dl { font-size:17px; line-height:1.36; color:var(--body); }
+  .dl b { display:inline; color:var(--ink); font-weight:600; font-size:17px; margin:0; }
+  .stepsub { font-family:Inter; font-weight:400; font-size:18px; color:var(--muted); margin-left:4px; }
+</style>
+</head><body>
+
+<!-- ============ TOP: four steps, one header row, one visual row, one caption row ============ -->
+<div class="step" style="left:0px;"><span class="n">1</span>Capture</div>
+<div class="step" style="left:249px;"><span class="n">2</span>Screen <svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="28"
+  height="28"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />
+</svg><span class="stepsub">on Google Cloud Run (Singapore) · about 4 s</span></div>
+<div class="step" style="left:966px;"><span class="n">3</span>Explain</div>
+<div class="step" style="left:1215px;"><span class="n">4</span>Refer</div>
+
+<div class="phone" style="left:0px;"><img src="shots/capture.png"></div>
+<div class="phone" style="left:966px;"><img src="shots/result.png"></div>
+<div class="phone" style="left:1215px;"><img src="shots/clinics.png"></div>
+
+<div class="group" style="left:249px; top:60px; width:673px; height:400px; border-radius:26px;"></div>
+
+<div class="card cloud" style="left:265px; top:76px; width:240px; height:368px;">
+  <div class="ic" style="width:46px;height:46px;background:#FFFFFF;"><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+  <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+  <line x1="6" x2="6.01" y1="6" y2="6" />
+  <line x1="6" x2="6.01" y1="18" y2="18" />
+</svg></div>
+  <h3>Backend<br>API</h3>
+  <ul>
+    <li>FastAPI (Python)</li>
+    <li>Log-in and PDPA consent</li>
+    <li>Sends the photo to the model and Claude at once</li>
+    <li>Applies the result rules</li>
+  </ul>
+</div>
+<div class="card ai" style="left:525px; top:76px; width:381px; height:176px;">
+  <div class="ic" style="width:46px;height:46px;background:#ECEBFF;"><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+  <path d="M7 11h10" />
+  <path d="M7 15h6" />
+  <path d="M7 7h8" />
+</svg></div>
+  <h3>Claude check</h3>
+  <ul>
+    <li>Claude Haiku 5.5</li>
+    <li>Is it skin? If not: retake</li>
+    <li>Explains, never changes it</li>
+  </ul>
+</div>
+<div class="card ai model" style="left:525px; top:268px; width:381px; height:176px;">
+  <h3><svg width="30" height="30" viewBox="0 0 100 100" style="position:static; flex:none; overflow:visible"><defs><linearGradient id="sg" x1="0" y1="50" x2="100" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0.3" stop-color="#FFFFFF"/><stop offset="0.8" stop-color="#D3D1FF"/></linearGradient><filter id="sgl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs><path d="M50,4 C52,40 60,48 96,50 C60,52 52,60 50,96 C48,60 40,52 4,50 C40,48 48,40 50,4 Z" fill="#D6D3FF" opacity="0.7" filter="url(#sgl)" transform="translate(50 50) scale(1.3) translate(-50 -50)"/><path d="M50,4 C52,40 60,48 96,50 C60,52 52,60 50,96 C48,60 40,52 4,50 C40,48 48,40 50,4 Z" fill="url(#sg)"/></svg>Lumis model</h3>
+  <ul>
+    <li>MedSigLIP image encoder</li>
+    <li>Classifier, 5 conditions</li>
+    <li>Calibrated High / Low</li>
+  </ul>
+</div>
+
+<div class="capt" style="left:0px; width:205px;">Square guide checks light and steadiness</div>
+<div class="capt" style="left:966px; width:205px;">Closest condition and how sure Lumis is</div>
+<div class="capt" style="left:1215px; width:205px;">Nearest dermatologists first</div>
+
+<!-- ============ MIDDLE: how the model was built, and where data lives ============ -->
+<div class="band" style="left:0px; top:552px; width:930px; height:172px;"></div>
+<div class="tag" style="left:22px; top:566px;"><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#5E5C7A"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+  <path d="M6.453 15h11.094" />
+  <path d="M8.5 2h7" />
+</svg>Model development · Google Colab</div>
+<div class="chip dev" style="left:20px; top:604px; width:205px; height:102px;"><b><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" />
+  <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" />
+  <circle cx="13" cy="7" r="1" fill="currentColor" />
+  <rect x="8" y="2" width="14" height="14" rx="2" />
+</svg>Training data</b>DermNet 4,541 + SCIN 1,535 photos</div>
+<div class="chip dev" style="left:245px; top:604px; width:205px; height:102px;"><b><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <circle cx="12" cy="12" r="1" />
+  <path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" />
+</svg>MedSigLIP-448</b>1,152 features per photo</div>
+<div class="chip dev" style="left:470px; top:604px; width:205px; height:102px;"><b><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="6" />
+  <circle cx="12" cy="12" r="2" />
+</svg>Classifier</b>5 conditions, calibrated</div>
+<div class="chip dev" style="left:695px; top:604px; width:215px; height:102px;"><b><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#4C46D1"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" />
+</svg>One-time test</b>121 new phone photos</div>
+
+<div class="band" style="left:960px; top:552px; width:460px; height:172px;"></div>
+<div class="tag" style="left:982px; top:566px;"><svg style="position:static; display:block; flex:none;"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#5E5C7A"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>Data and security</div>
+<div class="chip" style="left:978px; top:604px; width:424px; height:102px;">
+  <div class="dl"><b>Neon PostgreSQL:</b> accounts and results<br><b>Cloud Storage:</b> photos, only with consent<br><b>Secret Manager:</b> API keys · <b>HTTPS</b></div>
+</div>
+
+<svg width="1420" height="1230" viewBox="0 0 1420 1230">
+  <defs>
+    <marker id="a" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L14,7 L0,14 z" fill="#4C46D1"/>
+    </marker>
+  </defs>
+  <g stroke="#4C46D1" stroke-width="4.5" fill="none" marker-end="url(#a)">
+    <path d="M209,260 L259,260"/>
+    <path d="M505,164 L519,164"/>
+    <path d="M512,164 L512,356 L519,356"/>
+    <path d="M906,164 L914,164 L914,260" marker-end="none"/>
+    <path d="M906,356 L914,356 L914,260" marker-end="none"/>
+    <path d="M914,260 L960,260"/>
+    <path d="M1175,260 L1209,260"/>
+    <path d="M225,655 L241,655"/>
+    <path d="M450,655 L466,655"/>
+    <path d="M675,655 L691,655"/>
+    <path d="M572,604 L572,450"/>
+  </g>
+</svg>
+<div class="alab" style="left:208px; top:232px;">photo</div>
+<div class="alab" style="left:917px; top:232px;">result</div>
+<div class="lbl" style="left:584px; top:488px; font-size:16px;">ONNX model file</div>
+
+<!-- ============ BOTTOM: results ============ -->
+<div class="results" style="top:744px; width:1412px; height:482px;"></div>
+<div class="rtag" style="left:44px; top:772px;">Results · 121 real phone photos never used in training</div>
+<div class="headline" style="left:42px; top:806px;"><em>14 points</em> more accurate than asking Claude directly</div>
+
+<div class="row" style="top:892px;">
+  <div class="name">Lumis<span class="sub">model + Claude check</span></div>
+  <div class="track"></div>
+  <div class="bar" style="width:194px; background:linear-gradient(90deg,#D3D1FF,#A9A6FF); box-shadow:0 0 22px rgba(169,166,255,.55);"></div>
+  <div class="val" style="left:472px; color:#D3D1FF;">69.4%</div>
+</div>
+<div class="row" style="top:994px;">
+  <div class="name">Claude alone<span class="sub">Haiku 5.5, same photos</span></div>
+  <div class="track"></div>
+  <div class="bar" style="width:155px; background:#7D7AC4;"></div>
+  <div class="val" style="left:433px; color:#E3E1F2;">55.4%</div>
+</div>
+<div class="row" style="top:1096px;">
+  <div class="name">First model<span class="sub">EfficientNet-B0 (v1)</span></div>
+  <div class="track"></div>
+  <div class="bar" style="width:127px; background:#3A3D70;"></div>
+  <div class="val" style="left:405px; color:#8C8EB0;">45.5%</div>
+</div>
+
+<div class="divider" style="left:716px; top:892px; height:300px;"></div>
+
+<div class="stat" style="left:748px; top:880px;">
+  <div class="num">88%</div>
+  <div class="txt">correct when Lumis says <b>High confidence</b> (68% of photos)</div>
+</div>
+<div class="stat" style="left:1078px; top:880px;">
+  <div class="num"><span class="from">57%</span><span class="arr">→</span>71%</div>
+  <div class="txt"><b>Eczema</b> (77 photos), Claude alone → Lumis</div>
+</div>
+<div class="stat" style="left:748px; top:1052px;">
+  <div class="num"><span class="from">43%</span><span class="arr">→</span>80%</div>
+  <div class="txt"><b>Medium skin</b> (types III–IV, 54 photos), first model → Lumis</div>
+</div>
+<div class="stat" style="left:1078px; top:1052px;">
+  <div class="num"><span class="from">31%</span><span class="arr">→</span>56%</div>
+  <div class="txt"><b>Darker skin</b> (types V–VI, 16 photos), first model → Lumis</div>
+</div>
+
+
+</body></html>

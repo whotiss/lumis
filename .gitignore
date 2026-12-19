@@ -38,3 +38,7 @@ Thumbs.db
 # Backend local development
 uploads/
 *.db
+
+# Large local archives and report backups (kept on disk, not in git)
+*.tgz
+docs/report/*_before_*.docx
