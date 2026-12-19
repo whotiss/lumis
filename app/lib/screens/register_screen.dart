@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../api.dart';
 import '../auth_state.dart';
 import '../l10n.dart';
+import '../models.dart';
 import '../widgets.dart';
+import 'captcha_screen.dart';
 
 String? validateEmail(String? v, [S s = const S('en')]) {
   final email = (v ?? '').trim();
@@ -13,7 +15,9 @@ String? validateEmail(String? v, [S s = const S('en')]) {
   return null;
 }
 
-/// Creating the account, after the consent boxes were ticked on the previous screen.
+/// Creating the account, after the consent boxes were ticked on the previous screen. v1.2: if the server asks for
+/// it, a robot check comes first (CaptchaScreen); if it emails a code, the "check your email" screen follows
+/// (AuthGate shows it).
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
@@ -35,6 +39,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   bool _busy = false;
   bool _hide = true;
+  late final Future<AuthOptions> _options;
+
+  @override
+  void initState() {
+    super.initState();
+    // Asked early, so the robot check opens without a wait. If this fails, the server's answer to the sign-up
+    // (captcha_failed) still opens it.
+    _options = context.read<Api>().authOptions().catchError((_) => const AuthOptions());
+  }
+
+  /// Opens the robot check; null if the person went back.
+  Future<String?> _robotCheck() =>
+      Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const CaptchaScreen()));
 
   @override
   void dispose() {
@@ -46,15 +63,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
+    final auth = context.read<AuthState>();
+    Future<void> create(String? token) => auth.register(
+          email: _email.text.trim(),
+          password: _password.text,
+          consentVersion: widget.consentVersion,
+          consentStorage: widget.consentStorage,
+          consentLocation: widget.consentLocation,
+          captchaToken: token,
+        );
     try {
-      await context.read<AuthState>().register(
-            email: _email.text.trim(),
-            password: _password.text,
-            consentVersion: widget.consentVersion,
-            consentStorage: widget.consentStorage,
-            consentLocation: widget.consentLocation,
-          );
-      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst); // the home screen takes over
+      String? token;
+      if ((await _options).captcha) {
+        token = await _robotCheck();
+        if (token == null) return; // went back from the check
+      }
+      try {
+        await create(token);
+      } on ApiException catch (e) {
+        if (e.code != 'captcha_failed' || !mounted) rethrow;
+        token = await _robotCheck(); // the server wants the check (or the token was too old): once more
+        if (token == null) return;
+        await create(token);
+      }
+      // Home, or "check your email" when the server sent a code
+      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'consent_outdated') {

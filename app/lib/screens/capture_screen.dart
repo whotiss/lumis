@@ -16,6 +16,10 @@ import 'questions_screen.dart';
 /// Camera with a square framing guide, lighting tips and a live light/steadiness check, or a photo from the
 /// gallery (FR1, CP1 section 3.4.2). A camera photo is cropped to the square, so what the person framed is what
 /// Lumis analyzes. Always dark, like a camera app, whatever the app's theme.
+///
+/// v1.2: a switch to the front camera (asked for by a tester), for skin that is hard to photograph with the back
+/// camera while seeing the screen, such as the face or neck. The framing square, the crop and the light and
+/// steadiness checks are the same for both cameras; only the distance tip changes.
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({super.key});
 
@@ -36,6 +40,12 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
   final _checker = LiveChecker();
   LiveCheck _check = const LiveCheck();
   bool _streaming = false;
+  bool _hasFront = false; // the switch is shown only on phones with both a front and a back camera
+  bool _switching = false;
+
+  /// The camera in use. Kept while the app runs, so the next photo starts with the camera chosen last.
+  static CameraLensDirection _lens = CameraLensDirection.back;
+  bool get _front => _lens == CameraLensDirection.front;
 
   @override
   void initState() {
@@ -69,13 +79,20 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) throw CameraException('none', 'No camera found');
-      final back = cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cameras.first);
+      _hasFront = cameras.any((c) => c.lensDirection == CameraLensDirection.front) &&
+          cameras.any((c) => c.lensDirection == CameraLensDirection.back);
+      if (!_hasFront) _lens = CameraLensDirection.back;
+      final chosen = cameras.firstWhere((c) => c.lensDirection == _lens, orElse: () => cameras.first);
       // The preview frames are read for the light check; the photo itself is always saved as JPEG.
-      final c = CameraController(back, ResolutionPreset.veryHigh,
+      final c = CameraController(chosen, ResolutionPreset.veryHigh,
           enableAudio: false,
           imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420);
       await c.initialize();
-      await c.setFlashMode(FlashMode.off); // flash causes glare on skin
+      try {
+        await c.setFlashMode(FlashMode.off); // flash causes glare on skin
+      } on CameraException {
+        // most front cameras have no flash to switch off
+      }
       if (!mounted) {
         await c.dispose();
         return;
@@ -91,6 +108,20 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
           ? context.s.cameraPermission
           : context.s.cameraFailed);
     }
+  }
+
+  /// Front to back or back to front. The old camera is closed first: many phones can't open two at once.
+  Future<void> _switchCamera() async {
+    if (_switching || _taking) return;
+    setState(() => _switching = true);
+    await _stopCheck();
+    final old = _camera;
+    setState(() => _camera = null);
+    await old?.dispose();
+    _lens = _front ? CameraLensDirection.back : CameraLensDirection.front;
+    _check = const LiveCheck();
+    await _startCamera();
+    if (mounted) setState(() => _switching = false);
   }
 
   Future<void> _startCheck() async {
@@ -259,7 +290,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                     }),
         ),
       ),
-      const Padding(padding: EdgeInsets.fromLTRB(20, 14, 20, 0), child: _Tips()),
+      Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 0), child: _Tips(front: _front)),
       Padding(
         padding: const EdgeInsets.fromLTRB(40, 20, 40, 24),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -289,7 +320,16 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
               ),
             ),
           ),
-          const SizedBox(width: 52),
+          SizedBox.square(
+            dimension: 52,
+            child: _hasFront
+                ? SquareIconButton(
+                    icon: Icons.cameraswitch_outlined,
+                    tooltip: _front ? s.useBackCamera : s.useFrontCamera,
+                    onPressed: _switching || _taking || c == null ? null : _switchCamera,
+                  )
+                : null,
+          ),
         ]),
       ),
     ]);
@@ -392,7 +432,8 @@ class _StatusRow extends StatelessWidget {
 }
 
 class _Tips extends StatelessWidget {
-  const _Tips();
+  const _Tips({this.front = false});
+  final bool front;
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +456,7 @@ class _Tips extends StatelessWidget {
       child: Column(children: [
         tip(Icons.crop_square_rounded, context.s.tipFill),
         tip(Icons.wb_sunny_outlined, context.s.tipLight),
-        tip(Icons.open_in_full_rounded, context.s.tipDistance),
+        tip(Icons.open_in_full_rounded, front ? context.s.selfieTip : context.s.tipDistance),
       ]),
     );
   }

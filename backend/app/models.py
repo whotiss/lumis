@@ -1,7 +1,7 @@
 """Database tables, following CP1 Table 4 (Explanation_Log and Clinic are added with their features)."""
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -33,6 +33,19 @@ class User(Base):
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     adult_confirmed: Mapped[bool | None] = mapped_column(Boolean)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # v1.2 email verification. All nullable, so add_missing_columns can add them to the live database: accounts made
+    # before v1.2 get None in email_verification_required and keep working without a code.
+    email_verification_required: Mapped[bool | None] = mapped_column(Boolean)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verify_code_hash: Mapped[str | None] = mapped_column(String(64))     # HMAC-SHA256 of the code, never the code
+    verify_code_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verify_code_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verify_code_attempts: Mapped[int | None] = mapped_column(Integer)
+
+    @property
+    def email_verified(self) -> bool:
+        """True unless this account was made with verification on and the code has not been entered yet."""
+        return not self.email_verification_required or self.email_verified_at is not None
 
     screenings: Mapped[list["Screening"]] = relationship(back_populates="user", cascade="all, delete-orphan",
                                                          passive_deletes=True)

@@ -17,6 +17,8 @@ class RegisterIn(BaseModel):
     confirm_adult: bool = Field(description="The required 'I am 18 or older' box")
     consent_storage: bool = False
     consent_location: bool = False
+    captcha_token: str | None = Field(None, description="Cloudflare Turnstile token; required only when the server "
+                                                        "has CAPTCHA on (v1.2)")
 
 
 class TokenOut(BaseModel):
@@ -31,7 +33,21 @@ class UserOut(BaseModel):
     consent_location: bool
     consent_version: str | None              # what the person agreed to; compare with GET /consent
     consent_current: bool                    # False: show the consent screen again before the next screening
+    email_verified: bool = True              # v1.2. False: show "check your email" before the next screening
     created_at: datetime
+
+
+class VerifyIn(BaseModel):
+    code: str = Field(pattern=r"^\d{6}$", description="The 6 digits from the email")
+
+
+class AuthOptionsOut(BaseModel):
+    captcha: bool = Field(description="Show the robot check (/auth/captcha) and send its token with the sign-up")
+    email_verification: bool = Field(description="New accounts get a 6-digit code by email")
+
+
+class ResendOut(BaseModel):
+    resend_after: int = Field(description="Seconds before another code can be asked for")
 
 
 class AcceptConsentIn(BaseModel):

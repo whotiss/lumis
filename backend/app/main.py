@@ -19,6 +19,7 @@ from .ml.predictor import LumisPredictor
 from .models import Condition
 from .routers import auth, clinics, info, screenings
 from .storage import make_storage
+from .verification import RateLimiter, make_captcha, make_mailer
 
 CONDITIONS_FILE = Path(__file__).parent / "data" / "conditions.json"
 
@@ -31,7 +32,8 @@ def seed_conditions(session_factory) -> None:
         db.commit()
 
 
-def create_app(settings: Settings | None = None, predictor=None, claude_checker=None) -> FastAPI:
+def create_app(settings: Settings | None = None, predictor=None, claude_checker=None, mailer=None,
+               captcha=None) -> FastAPI:
     settings = settings or get_settings()
     settings.check()
     # Lumis's own log lines (model version, time per photo) go to the console, which Cloud Run collects.
@@ -52,6 +54,9 @@ def create_app(settings: Settings | None = None, predictor=None, claude_checker=
         app.state.predictor = predictor or LumisPredictor.from_dir(
             settings.model_dir, settings.model_config_file, settings.photo_check_file, threads=settings.onnx_threads)
         app.state.storage = make_storage(settings)
+        app.state.mailer = mailer or make_mailer(settings)          # v1.2 sign-up codes
+        app.state.captcha = captcha or make_captcha(settings)       # None: no CAPTCHA asked for
+        app.state.limiter = RateLimiter(enabled=settings.rate_limits)
         check_cfg = ClaudeCheckConfig.load(settings.model_dir / "claude_check.json")
         app.state.claude_checker = claude_checker or (
             ClaudeChecker(settings.anthropic_api_key, check_cfg.model, skin_gate=check_cfg.skin_gate,
@@ -61,14 +66,16 @@ def create_app(settings: Settings | None = None, predictor=None, claude_checker=
         if missing:
             raise RuntimeError(f"conditions.json has no entry for model classes: {sorted(missing)}")
         logging.getLogger("lumis").info(
-            "started: %s, model %s, photos in %s, Claude check %s, %d clinics", settings.environment,
+            "started: %s, model %s, photos in %s, Claude check %s, %d clinics, email verification %s, CAPTCHA %s",
+            settings.environment,
             app.state.predictor.config.model_version,
             f"bucket {settings.image_bucket}" if settings.image_bucket else "local folder",
-            "on" if app.state.claude_checker else "off", len(app.state.clinics.clinics))
+            "on" if app.state.claude_checker else "off", len(app.state.clinics.clinics),
+            "on" if settings.email_verification else "off", "on" if app.state.captcha else "off")
         yield
         engine.dispose()
 
-    app = FastAPI(title="Lumis API", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="Lumis API", version="1.2.0", lifespan=lifespan,
                   description="Skin condition screening aid. Results are screening indications, not diagnoses.")
 
     @app.exception_handler(StarletteHTTPException)

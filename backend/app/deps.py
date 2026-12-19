@@ -45,6 +45,27 @@ def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_
     return user
 
 
+def verified_user(user: User = Depends(current_user)) -> User:
+    """A logged-in person whose email is confirmed (v1.2). Accounts made before verification count as confirmed."""
+    if not user.email_verified:
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            {"code": "email_unverified",
+                             "message": "Please confirm your email address first. Enter the code we sent you."})
+    return user
+
+
+def get_mailer(request: Request):
+    return getattr(request.app.state, "mailer", None)
+
+
+def get_captcha(request: Request):
+    return getattr(request.app.state, "captcha", None)
+
+
+def get_limiter(request: Request):
+    return request.app.state.limiter
+
+
 def get_lang(request: Request) -> str:
     """The person's language: ?lang= if given, else the app's Accept-Language header (app/i18n.py)."""
     return lang_from(request.query_params.get("lang"), request.headers.get("accept-language"))

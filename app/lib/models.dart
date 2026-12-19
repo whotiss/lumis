@@ -63,6 +63,7 @@ class AppUser {
     required this.consentLocation,
     required this.consentVersion,
     required this.consentCurrent,
+    this.emailVerified = true,
   });
   final int id;
   final String email;
@@ -71,6 +72,9 @@ class AppUser {
   final String? consentVersion;
   final bool consentCurrent;
 
+  /// v1.2. False: the sign-up code from the email has not been entered yet (servers before v1.2 do not send it).
+  final bool emailVerified;
+
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
         id: j['id'] as int,
         email: j['email'] as String,
@@ -78,6 +82,20 @@ class AppUser {
         consentLocation: j['consent_location'] as bool,
         consentVersion: _str(j['consent_version']),
         consentCurrent: j['consent_current'] as bool,
+        emailVerified: j['email_verified'] as bool? ?? true,
+      );
+}
+
+/// What the sign-up screen must do on this server (v1.2, GET /auth/options). Older servers have no such
+/// endpoint, which reads as "nothing extra".
+class AuthOptions {
+  const AuthOptions({this.captcha = false, this.emailVerification = false});
+  final bool captcha;
+  final bool emailVerification;
+
+  factory AuthOptions.fromJson(Map<String, dynamic> j) => AuthOptions(
+        captcha: j['captcha'] as bool? ?? false,
+        emailVerification: j['email_verification'] as bool? ?? false,
       );
 }
 

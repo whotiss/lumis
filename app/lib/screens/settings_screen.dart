@@ -125,7 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ]),
             gap,
             Text(
-              '${s.settingsFooter}\nServer: $apiBaseUrl',
+              '${s.settingsFooter}\nLumis $appVersion · Server: $apiBaseUrl',
               style: t.bodySmall,
             ),
           ],

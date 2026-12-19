@@ -4,9 +4,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api.dart';
 import 'models.dart';
 
-enum AuthStatus { starting, loggedOut, needsConsent, ready, error }
+enum AuthStatus { starting, loggedOut, needsConsent, needsVerification, ready, error }
 
-/// Who is logged in, and whether they have agreed to the current consent text.
+/// Who is logged in, whether they have agreed to the current consent text, and (v1.2) whether they have
+/// confirmed their email address.
 /// The login token is kept in Android's encrypted storage, never in plain preferences.
 class AuthState extends ChangeNotifier {
   AuthState(this.api, {FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage() {
@@ -52,7 +53,11 @@ class AuthState extends ChangeNotifier {
 
   void _setUser(AppUser u) {
     user = u;
-    status = u.consentCurrent ? AuthStatus.ready : AuthStatus.needsConsent;
+    status = !u.consentCurrent
+        ? AuthStatus.needsConsent
+        : !u.emailVerified
+            ? AuthStatus.needsVerification
+            : AuthStatus.ready;
     errorMessage = null;
     notifyListeners();
   }
@@ -68,6 +73,7 @@ class AuthState extends ChangeNotifier {
     required String consentVersion,
     required bool consentStorage,
     required bool consentLocation,
+    String? captchaToken,
   }) async {
     final token = await api.register(
       email: email,
@@ -76,6 +82,7 @@ class AuthState extends ChangeNotifier {
       confirmAdult: true,
       consentStorage: consentStorage,
       consentLocation: consentLocation,
+      captchaToken: captchaToken,
     );
     await _saveToken(token);
     _setUser(await api.me());
@@ -94,6 +101,12 @@ class AuthState extends ChangeNotifier {
 
   Future<void> updateConsent({bool? storage, bool? location}) async =>
       _setUser(await api.updateConsent(storage: storage, location: location));
+
+  /// v1.2: the code from the sign-up email.
+  Future<void> verifyEmail(String code) async => _setUser(await api.verifyEmail(code));
+
+  /// v1.2: a new sign-up code; returns the seconds before another can be asked for.
+  Future<int> resendCode() => api.resendCode();
 
   Future<void> logout() => _clear(notify: true);
 

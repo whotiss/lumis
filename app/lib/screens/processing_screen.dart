@@ -89,8 +89,8 @@ class _ProcessingScreenState extends State<ProcessingScreen> with SingleTickerPr
       final problem = Api.photoProblem(e);
       if (problem != null) {
         Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PhotoProblemScreen(problem: problem)));
-      } else if (e.code == 'consent_required') {
-        await context.read<AuthState>().refresh(); // shows the consent screen
+      } else if (e.code == 'consent_required' || e.code == 'email_unverified') {
+        await context.read<AuthState>().refresh(); // shows the consent or "check your email" screen
         if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
       } else {
         setState(() => _error = e);

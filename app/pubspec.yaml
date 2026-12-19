@@ -2,7 +2,7 @@ name: lumis
 description: "Lumis: a skin screening aid for Malaysia (final-year project, Sunway University)."
 publish_to: 'none'
 
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.0
@@ -30,6 +30,7 @@ dependencies:
   latlong2: ^0.9.1
   pdf: ^3.11.3                 # "Share with a doctor" PDF
   printing: ^5.14.2            # opens the phone's share sheet for the PDF
+  webview_flutter: ^4.14.1      # v1.2: the robot check (Cloudflare Turnstile page served by the Lumis server)
 
 dev_dependencies:
   flutter_test:

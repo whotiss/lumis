@@ -6,6 +6,9 @@ const String apiBaseUrl = String.fromEnvironment(
   defaultValue: 'https://lumis-api-5wamisk7nq-as.a.run.app',
 );
 
+/// This app's version, shown in Settings. Keep it equal to `version:` in pubspec.yaml (a test checks).
+const String appVersion = '1.2.0';
+
 /// A screening can wait for a cold start (the server loads the model, up to about a minute).
 const Duration screeningTimeout = Duration(seconds: 90);
 const Duration requestTimeout = Duration(seconds: 30);

@@ -23,7 +23,7 @@ class ApiException implements Exception {
 
   final String message;
   final int? statusCode;
-  final String? code; // e.g. consent_required, consent_outdated, no_skin, offline
+  final String? code; // e.g. consent_required, consent_outdated, no_skin, offline, email_unverified, wrong_code
   final Map<String, dynamic>? detail;
 
   bool get isOffline => code == 'offline';
@@ -110,6 +110,7 @@ class Api {
     required bool confirmAdult,
     required bool consentStorage,
     required bool consentLocation,
+    String? captchaToken,
   }) async {
     final j = await _postJson('/auth/register', {
       'email': email,
@@ -118,9 +119,33 @@ class Api {
       'confirm_adult': confirmAdult,
       'consent_storage': consentStorage,
       'consent_location': consentLocation,
+      'captcha_token': ?captchaToken,
     }) as Map<String, dynamic>;
     return j['access_token'] as String;
   }
+
+  /// v1.2: whether sign-up needs the robot check and an email code. A server without the endpoint needs neither.
+  Future<AuthOptions> authOptions() async {
+    try {
+      return AuthOptions.fromJson(await _get('/auth/options') as Map<String, dynamic>);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return const AuthOptions();
+      rethrow;
+    }
+  }
+
+  /// The robot-check page, shown in a web view; it runs on the Lumis server's own address.
+  Uri captchaPage() => _uri('/auth/captcha', {'lang': language});
+
+  /// The 6-digit code from the sign-up email. Throws ApiException with code wrong_code (detail has
+  /// attempts_left), code_expired or code_used_up.
+  Future<AppUser> verifyEmail(String code) async =>
+      AppUser.fromJson(await _postJson('/auth/verify', {'code': code}) as Map<String, dynamic>);
+
+  /// Sends a new code. Returns the seconds before another can be asked for. Throws ApiException with code
+  /// resend_too_soon or rate_limited (detail has retry_after).
+  Future<int> resendCode() async =>
+      ((await _postJson('/auth/verify/resend', const {}) as Map<String, dynamic>)['resend_after'] as num).toInt();
 
   Future<String> login(String email, String password) async {
     final r = await _send(() => _client.post(_uri('/auth/login'),

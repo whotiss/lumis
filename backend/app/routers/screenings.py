@@ -8,7 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import Settings
-from ..deps import current_user, get_claude_checker, get_db, get_lang, get_predictor, get_settings, get_storage
+from ..deps import (current_user, get_claude_checker, get_db, get_lang, get_predictor, get_settings, get_storage,
+                    verified_user)
 from ..consent import CONSENT_VERSION
 from ..ml.claude_check import ClaudeVerdict, change_note, gate, late
 from .auth import has_current_consent
@@ -56,14 +57,16 @@ def _own_screening(screening_id: int, user: User, db: Session) -> Screening:
 @router.post("", response_model=ScreeningOut, status_code=status.HTTP_201_CREATED,
              responses={422: {"description": "Photo check failed: detail.code is 'no_skin', 'poor_photo', 'nothing_detected' or "
                                              "'no_visible_change', "
-                                             "with headline and advice to show"}})
+                                             "with headline and advice to show"},
+                        403: {"description": "detail.code 'email_unverified': the sign-up code has not been entered"}})
 def create_screening(
     response: Response,
     image: UploadFile = File(..., description="JPEG, PNG or WebP photo of the skin"),
     duration: str | None = Form(None, description="under_1_week | 1_to_4_weeks | over_1_month"),
     itchy: bool | None = Form(None),
     changing: bool | None = Form(None),
-    user: User = Depends(current_user), db: Session = Depends(get_db), predictor=Depends(get_predictor),
+    # v1.2: email confirmed (accounts made before v1.2 count as confirmed)
+    user: User = Depends(verified_user), db: Session = Depends(get_db), predictor=Depends(get_predictor),
     storage: ImageStorage = Depends(get_storage), settings: Settings = Depends(get_settings),
     claude=Depends(get_claude_checker), lang: str = Depends(get_lang),
 ):

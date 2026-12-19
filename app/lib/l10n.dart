@@ -105,6 +105,31 @@ class S {
   String get consentJustUpdated => _t('The consent text was just updated. Please read it again.',
       'Teks persetujuan baru sahaja dikemas kini. Sila bacanya semula.', '同意书刚刚更新，请重新阅读。');
 
+  // ---------------------------------------------------------------- v1.2: robot check and email code
+  String get robotCheck => _t('Quick check', 'Semakan pantas', '快速验证');
+  String get robotCheckIntro => _t('Lumis checks that a person, not a program, is creating this account.',
+      'Lumis memeriksa bahawa seorang manusia, bukan program, sedang mencipta akaun ini.', 'Lumis 需要确认创建账户的是真人，而不是程序。');
+  String get robotCheckFailed => _t("The check didn't work. Please try again.", 'Semakan tidak berjaya. Sila cuba lagi.',
+      '验证没有成功，请重试。');
+  String get checkYourEmail => _t('Check your email', 'Semak e-mel anda', '查看你的电子邮件');
+  String codeSentTo(String email) => _t('We sent a 6-digit code to $email. Enter it below to finish creating your '
+          'account.', 'Kami telah menghantar kod 6 digit ke $email. Masukkan kod itu di bawah untuk melengkapkan akaun anda.',
+      '我们已向 $email 发送了 6 位数验证码。请在下面输入以完成注册。');
+  String get code => _t('Code', 'Kod', '验证码');
+  String get enterCode => _t('Enter the 6 digits from the email', 'Masukkan 6 digit daripada e-mel', '请输入邮件中的 6 位数字');
+  String get confirmEmail => _t('Confirm', 'Sahkan', '确认');
+  String get sendNewCode => _t('Send a new code', 'Hantar kod baharu', '重新发送验证码');
+  String sendNewCodeIn(int seconds) =>
+      _t('Send a new code in $seconds s', 'Hantar kod baharu dalam $seconds s', '$seconds 秒后可重新发送');
+  String get newCodeSent => _t('A new code is on its way. The old one no longer works.',
+      'Kod baharu sedang dihantar. Kod lama tidak lagi berfungsi.', '新的验证码已发送，旧的验证码已失效。');
+  String attemptsLeft(int n) => _t(n == 1 ? '1 try left.' : '$n tries left.',
+      '$n percubaan lagi.', '还可以尝试 $n 次。');
+  String get noEmailHelp => _t("No email? Check your spam folder, or wait a minute and send a new code.",
+      'Tiada e-mel? Semak folder spam anda, atau tunggu seminit dan hantar kod baharu.', '没有收到邮件？请检查垃圾邮件文件夹，或等一分钟后重新发送。');
+  String get wrongEmailLogOut => _t('Wrong email? Log out and sign up again',
+      'Salah e-mel? Log keluar dan daftar semula', '邮箱填错了？退出后重新注册');
+
   // ---------------------------------------------------------------- home
   String get switchToLight => _t('Switch to light mode', 'Tukar ke mod cerah', '切换到浅色模式');
   String get switchToDark => _t('Switch to dark mode', 'Tukar ke mod gelap', '切换到深色模式');
@@ -170,6 +195,12 @@ class S {
   String get checkYourPhoto => _t('Check your photo', 'Semak foto anda', '检查你的照片');
   String get takePhotoButton => _t('Take photo', 'Ambil foto', '拍照');
   String get fromGallery => _t('Choose from gallery', 'Pilih dari galeri', '从相册选择');
+  // v1.2: front camera, for skin you can't point the back camera at while seeing the screen (face, neck)
+  String get useFrontCamera => _t('Switch to front camera', 'Tukar ke kamera hadapan', '切换到前置摄像头');
+  String get useBackCamera => _t('Switch to back camera', 'Tukar ke kamera belakang', '切换到后置摄像头');
+  // Front cameras focus less close than back ones, so this replaces the 10 to 15 cm tip while the front camera is on.
+  String get selfieTip => _t('Front camera: about 20 to 30 cm away, hold steady',
+      'Kamera hadapan: kira-kira 20 hingga 30 cm, pegang dengan stabil', '前置摄像头：距离约 20 至 30 厘米，保持稳定');
   String get cameraPermission => _t(
       'Lumis needs permission to use the camera. You can allow it in your phone settings, or choose a photo from '
           'your gallery.',

@@ -8,6 +8,7 @@ import 'auth_state.dart';
 import 'l10n.dart';
 import 'screens/consent_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/verify_email_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'sparkle.dart';
 import 'theme.dart';
@@ -53,7 +54,8 @@ class LumisApp extends StatelessWidget {
   }
 }
 
-/// Chooses the first screen: welcome (logged out), consent (text changed since the person agreed), or home.
+/// Chooses the first screen: welcome (logged out), consent (text changed since the person agreed), "check your
+/// email" (v1.2: sign-up code not entered yet), or home.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -64,6 +66,7 @@ class AuthGate extends StatelessWidget {
       AuthStatus.starting => const Scaffold(body: Center(child: Sparkle(size: 72, animate: true))),
       AuthStatus.loggedOut => const WelcomeScreen(),
       AuthStatus.needsConsent => const ConsentScreen(mode: ConsentMode.update),
+      AuthStatus.needsVerification => const VerifyEmailScreen(),
       AuthStatus.ready => const HomeScreen(),
       AuthStatus.error => Scaffold(
           body: ErrorView(message: auth.errorMessage ?? context.s.somethingWrong, onRetry: auth.start),

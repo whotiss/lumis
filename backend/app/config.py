@@ -29,6 +29,19 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None             # ANTHROPIC_API_KEY; the Claude check runs only if set
     claude_wait_seconds: float = 4.5                 # CLAUDE_WAIT_SECONDS: longest wait for Claude, from the upload
 
+    # ---- v1.2: email verification and CAPTCHA at sign-up (app/verification.py). Both start off, so deploying this
+    # server changes nothing until they are switched on (and the v1.2 app, which shows the new screens, is out).
+    email_verification: bool = False                 # EMAIL_VERIFICATION: new accounts must enter a code from email
+    verify_code_hours: int = 24                      # VERIFY_CODE_HOURS: how long a code works
+    email_from: str | None = None                    # EMAIL_FROM: sender, e.g. "Lumis <lumisapp@proton.me>"
+    smtp_host: str | None = None                     # SMTP_HOST: the email service's SMTP server
+    smtp_port: int = 587                             # SMTP_PORT: 587 with STARTTLS (465 = TLS from the start)
+    smtp_username: str | None = None                 # SMTP_USERNAME
+    smtp_password: str | None = None                 # SMTP_PASSWORD: a secret, from Secret Manager in production
+    turnstile_secret: str | None = None              # TURNSTILE_SECRET: Cloudflare Turnstile; CAPTCHA is on if set
+    turnstile_site_key: str | None = None            # TURNSTILE_SITE_KEY: public, shown in the /auth/captcha page
+    rate_limits: bool = True                         # RATE_LIMITS: per-IP and per-email limits on sign-up and log-in
+
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
@@ -46,6 +59,11 @@ class Settings(BaseSettings):
             if not self.image_bucket:
                 raise RuntimeError("Set IMAGE_BUCKET in production: the server's own disk is temporary, "
                                    "so photos saved there would be lost.")
+            if self.email_verification and not (self.smtp_host and self.email_from):
+                raise RuntimeError("EMAIL_VERIFICATION is on: set SMTP_HOST and EMAIL_FROM (and SMTP_USERNAME / "
+                                   "SMTP_PASSWORD), or nobody could finish signing up.")
+        if bool(self.turnstile_secret) != bool(self.turnstile_site_key):
+            raise RuntimeError("Set both TURNSTILE_SECRET and TURNSTILE_SITE_KEY for the robot check, or neither.")
 
 
 @lru_cache

@@ -156,6 +156,10 @@ To compare a smaller server, repeat with `--cpu 4`. If one thread setting is cle
 
 **After a code change:** run step 1, step 7 and step 8 again. Secrets, buckets and the database stay as they are.
 
+**v1.2 (email verification and CAPTCHA at sign-up):** the new secrets, variables and the order to switch them on
+are in `docs/release/v1.2.md`. Use `--update-env-vars` / `--update-secrets` for them, not step 8's `--set-env-vars`,
+which would drop the existing ones.
+
 **Demo or testing day (no cold start):** keep one instance warm, and switch it off again afterwards.
 
 ```powershell

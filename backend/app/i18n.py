@@ -134,6 +134,26 @@ MESSAGES = {
         "ms": "Sila baca dan setuju dengan teks persetujuan dahulu.", "zh": "请先阅读并同意同意书。"},
     "Lumis is for people aged 18 and over.": {
         "ms": "Lumis adalah untuk mereka yang berumur 18 tahun ke atas.", "zh": "Lumis 仅供 18 岁及以上人士使用。"},
+    # v1.2: email verification, CAPTCHA and rate limits (app/verification.py)
+    "Please confirm your email address first. Enter the code we sent you.": {
+        "ms": "Sila sahkan alamat e-mel anda dahulu. Masukkan kod yang kami hantar kepada anda.",
+        "zh": "请先确认你的电子邮件地址。输入我们发给你的验证码。"},
+    "That code is not right. Check the email and try again.": {
+        "ms": "Kod itu tidak betul. Semak e-mel dan cuba lagi.", "zh": "验证码不正确。请检查邮件后重试。"},
+    "That code has expired. Ask for a new one.": {
+        "ms": "Kod itu telah tamat tempoh. Minta kod baharu.", "zh": "验证码已过期，请重新获取。"},
+    "Too many wrong codes. Ask for a new one.": {
+        "ms": "Terlalu banyak kod yang salah. Minta kod baharu.", "zh": "错误次数太多，请重新获取验证码。"},
+    "Please wait a moment before asking for another code.": {
+        "ms": "Sila tunggu sebentar sebelum meminta kod lain.", "zh": "请稍等片刻再重新获取验证码。"},
+    "Too many attempts. Please wait a few minutes and try again.": {
+        "ms": "Terlalu banyak percubaan. Sila tunggu beberapa minit dan cuba lagi.", "zh": "尝试次数太多，请等几分钟再试。"},
+    "Please complete the check that you are not a robot.": {
+        "ms": "Sila lengkapkan semakan bahawa anda bukan robot.", "zh": "请完成人机验证。"},
+    "The robot check could not be reached. Please try again in a moment.": {
+        "ms": "Semakan robot tidak dapat dihubungi. Sila cuba lagi sebentar lagi.", "zh": "无法连接人机验证，请稍后再试。"},
+    "The verification email could not be sent. Please try again in a moment.": {
+        "ms": "E-mel pengesahan tidak dapat dihantar. Sila cuba lagi sebentar lagi.", "zh": "验证邮件无法发送，请稍后再试。"},
 }
 
 
