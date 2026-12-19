@@ -32,6 +32,11 @@ dependencies:
   printing: ^5.14.2            # opens the phone's share sheet for the PDF
   webview_flutter: ^4.14.1      # v1.2: the robot check (Cloudflare Turnstile page served by the Lumis server)
 
+# v1.2: camera_avfoundation 0.11.0+2 to 0.11.1 show the iPhone front camera rotated 90 degrees and stretched
+# (flutter/flutter#196204; fix in flutter/packages#13858, not released on 2026-12-20). Remove when a fixed version is out.
+dependency_overrides:
+  camera_avfoundation: 0.11.0+1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
