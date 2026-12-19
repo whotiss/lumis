@@ -20,7 +20,8 @@ SECRET = "test-secret-at-least-32-characters-long"
 APPROVED = {"2026-11-17": "65d40a50b6aaccd0",
             "2026-11-17.2": "f628eca84eaef60a",       # Claude also describes the photo (Phase 5)
             "2026-11-30": "2a13444ff7bd4480",         # Simplified Chinese added
-            "2026-12-19": "2b307b2160cee64d"}         # v1.2: email service (Brevo) and robot check (Cloudflare) named
+            "2026-12-19": "2b307b2160cee64d",         # v1.2: email service (Brevo) and robot check (Cloudflare) named
+            "2026-12-20": "ccccf3dc48b0a0f0"}         # v1.2: code emails sent through Gmail instead of Brevo
 
 
 def test_text_changes_need_a_new_version():

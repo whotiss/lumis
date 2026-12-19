@@ -10,16 +10,17 @@ Why it is written this way (Malaysia's Personal Data Protection Act 2010, as ame
   - People must be told how to access and correct their data and how to withdraw consent.
 Anthropic facts checked on 2026-11-17: API inputs are not used for training (Commercial Terms, section B) and are
 deleted within 30 days, or kept up to 2 years if flagged by its safety systems (Anthropic privacy center).
-v1.2 (2026-12-19 draft): sign-up codes are emailed by Brevo (France) and the robot check is Cloudflare Turnstile
-(United States). CHECK BEFORE RELEASE: if a different email service is chosen, change its name and country here
-in all three languages (the version stays 2026-12-19 until this text is released).
+v1.2: the robot check is Cloudflare Turnstile (United States). Sign-up codes were first emailed by Brevo (France,
+version 2026-12-19); from 2026-12-20 they are sent through Gmail (Google, United States), because email sent by
+Brevo from a proton.me address failed proton.me's DMARC policy and did not arrive. If the email service changes,
+change its name and country here in all three languages and give the text a new version.
 
 CHANGING THE TEXT: any change to what a person agrees to needs a new CONSENT_VERSION. Every user is then asked
 to agree again before their next screening. tests/test_consent.py fails if the text changes without a new version.
 """
 from __future__ import annotations
 
-CONSENT_VERSION = "2026-12-19"       # v1.2: email service and robot check named (email verification, CAPTCHA)
+CONSENT_VERSION = "2026-12-20"       # v1.2: code emails sent through Gmail (was Brevo in 2026-12-19)
 LANGUAGES = ("en", "ms", "zh")
 
 _TEXT = {
@@ -49,10 +50,10 @@ _TEXT = {
                      "turn on location, it is used only to sort clinics by distance, and it is not stored."},
             {"heading": "Your email address and the robot check",
              "body": "When you create an account, Lumis emails you a code to confirm your address. The email is "
-                     "sent by Brevo, an email delivery company in France, which receives only your email address "
-                     "and the code. The sign-up screen also asks Cloudflare, a company in the United States, to "
+                     "sent through Gmail, the email service of Google, a company in the United States, which receives "
+                     "only your email address and the code. The sign-up screen also asks Cloudflare, a company in the United States, to "
                      "check that you are not a robot; Cloudflare receives your phone's internet address and basic "
-                     "device information for this check. Neither company receives your photos or results."},
+                     "device information for this check. Neither of these two services receives your photos or results."},
             {"heading": "What Lumis does not do",
              "body": "No ads. Your data is not sold or shared with anyone other than the services named above. "
                      "Your photos and results are not used to train the Lumis model. Results may be counted in "
@@ -104,10 +105,10 @@ _TEXT = {
                      "klinik mengikut jarak, dan ia tidak disimpan."},
             {"heading": "Alamat e-mel anda dan semakan robot",
              "body": "Apabila anda mencipta akaun, Lumis menghantar kod melalui e-mel untuk mengesahkan alamat anda. "
-                     "E-mel itu dihantar oleh Brevo, sebuah syarikat penghantaran e-mel di Perancis, yang hanya "
-                     "menerima alamat e-mel anda dan kod tersebut. Skrin pendaftaran juga meminta Cloudflare, sebuah "
+                     "E-mel itu dihantar melalui Gmail, perkhidmatan e-mel Google, sebuah syarikat di Amerika "
+                     "Syarikat, yang hanya menerima alamat e-mel anda dan kod tersebut. Skrin pendaftaran juga meminta Cloudflare, sebuah "
                      "syarikat di Amerika Syarikat, memeriksa bahawa anda bukan robot; Cloudflare menerima alamat "
-                     "internet telefon anda dan maklumat asas peranti untuk semakan ini. Kedua-dua syarikat tidak "
+                     "internet telefon anda dan maklumat asas peranti untuk semakan ini. Kedua-dua perkhidmatan ini tidak "
                      "menerima foto atau keputusan anda."},
             {"heading": "Apa yang tidak dilakukan oleh Lumis",
              "body": "Tiada iklan. Data anda tidak dijual atau dikongsi dengan sesiapa selain perkhidmatan yang "
@@ -150,9 +151,9 @@ _TEXT = {
                      "开启“保存我的照片”，你的照片会保存在新加坡的私人存储空间（Google Cloud）中，直到你删除为止。如果你"
                      "开启位置，它只用于按距离排列诊所，不会被保存。"},
             {"heading": "你的电子邮件地址和人机验证",
-             "body": "当你创建账户时，Lumis 会通过电子邮件发送验证码，以确认你的地址。邮件由法国的电子邮件发送公司 Brevo "
+             "body": "当你创建账户时，Lumis 会通过电子邮件发送验证码，以确认你的地址。邮件通过美国公司 Google 的电子邮件服务 Gmail "
                      "发送，它只会收到你的电子邮件地址和验证码。注册页面也会请美国公司 Cloudflare 检查你不是机器人；为此，"
-                     "Cloudflare 会收到你手机的网络地址和基本设备信息。这两家公司都不会收到你的照片或结果。"},
+                     "Cloudflare 会收到你手机的网络地址和基本设备信息。这两项服务都不会收到你的照片或结果。"},
             {"heading": "Lumis 不会做什么",
              "body": "没有广告。你的数据不会出售，也不会分享给上面提到的服务以外的任何人。你的照片和结果不会用于训练 Lumis "
                      "模型。结果可能会以匿名统计的形式用于项目报告（例如，有多少次筛查无法判断）。"},
