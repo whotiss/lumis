@@ -46,8 +46,11 @@ class RobotCheckState extends State<RobotCheck> {
         onWebResourceError: (e) {
           if (mounted && (e.isForMainFrame ?? true)) setState(() => _error = context.s.offline);
         },
-        // Only the Lumis page and Cloudflare's widget may load; any other link stays out of the app.
+        // Only the Lumis page and Cloudflare's widget may load as the page; any other link stays out of the
+        // app. Frames inside the page are left alone: Turnstile's own frames load about:blank and similar,
+        // and blocking them leaves the check stuck on "Verifying" (seen on iPhone, 19 Dec 2026).
         onNavigationRequest: (r) {
+          if (!r.isMainFrame) return NavigationDecision.navigate;
           final host = Uri.tryParse(r.url)?.host ?? '';
           final allowed = host == page.host || host == 'challenges.cloudflare.com';
           return allowed ? NavigationDecision.navigate : NavigationDecision.prevent;
