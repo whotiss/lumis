@@ -319,7 +319,9 @@ def test_auth_options(tmp_path):
         assert client.get("/auth/options").json() == {"captcha": True, "email_verification": True}
         r = client.get("/auth/captcha?lang=zh")
         assert r.status_code == 200 and 'data-sitekey="0x4AAA-site-key"' in r.text and 'data-language="zh-cn"' in r.text
-        assert "LumisCaptcha.postMessage" in r.text
+        assert "LumisCaptcha.postMessage" in r.text and 'data-theme="auto"' in r.text and 'data-size="flexible"' in r.text
+        assert 'data-theme="dark"' in client.get("/auth/captcha?theme=dark").text
+        assert 'data-theme="auto"' in client.get("/auth/captcha?theme=%22%3E").text  # anything else: auto
         assert "challenges.cloudflare.com" in r.headers["content-security-policy"]
 
 

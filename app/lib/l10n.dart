@@ -106,9 +106,8 @@ class S {
       'Teks persetujuan baru sahaja dikemas kini. Sila bacanya semula.', '同意书刚刚更新，请重新阅读。');
 
   // ---------------------------------------------------------------- v1.2: robot check and email code
-  String get robotCheck => _t('Quick check', 'Semakan pantas', '快速验证');
-  String get robotCheckIntro => _t('Lumis checks that a person, not a program, is creating this account.',
-      'Lumis memeriksa bahawa seorang manusia, bukan program, sedang mencipta akaun ini.', 'Lumis 需要确认创建账户的是真人，而不是程序。');
+  String get robotCheckNeeded => _t('Please complete the check that you are not a robot.',
+      'Sila lengkapkan semakan bahawa anda bukan robot.', '请先完成人机验证。');
   String get robotCheckFailed => _t("The check didn't work. Please try again.", 'Semakan tidak berjaya. Sila cuba lagi.',
       '验证没有成功，请重试。');
   String get checkYourEmail => _t('Check your email', 'Semak e-mel anda', '查看你的电子邮件');

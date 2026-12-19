@@ -135,7 +135,7 @@ class Api {
   }
 
   /// The robot-check page, shown in a web view; it runs on the Lumis server's own address.
-  Uri captchaPage() => _uri('/auth/captcha', {'lang': language});
+  Uri captchaPage({String theme = 'auto'}) => _uri('/auth/captcha', {'lang': language, 'theme': theme});
 
   /// The 6-digit code from the sign-up email. Throws ApiException with code wrong_code (detail has
   /// attempts_left), code_expired or code_used_up.

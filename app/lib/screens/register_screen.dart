@@ -4,9 +4,8 @@ import 'package:provider/provider.dart';
 import '../api.dart';
 import '../auth_state.dart';
 import '../l10n.dart';
-import '../models.dart';
+import '../robot_check.dart';
 import '../widgets.dart';
-import 'captcha_screen.dart';
 
 String? validateEmail(String? v, [S s = const S('en')]) {
   final email = (v ?? '').trim();
@@ -16,8 +15,8 @@ String? validateEmail(String? v, [S s = const S('en')]) {
 }
 
 /// Creating the account, after the consent boxes were ticked on the previous screen. v1.2: if the server asks for
-/// it, a robot check comes first (CaptchaScreen); if it emails a code, the "check your email" screen follows
-/// (AuthGate shows it).
+/// it, the robot check (Cloudflare) sits under the password field; if the server emails a code, the "check your
+/// email" screen follows (AuthGate shows it).
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
@@ -37,21 +36,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _check = GlobalKey<RobotCheckState>();
   bool _busy = false;
   bool _hide = true;
-  late final Future<AuthOptions> _options;
+  bool _captcha = false; // the server wants the robot check
+  String? _token; // from the robot check; works once
 
   @override
   void initState() {
     super.initState();
-    // Asked early, so the robot check opens without a wait. If this fails, the server's answer to the sign-up
-    // (captcha_failed) still opens it.
-    _options = context.read<Api>().authOptions().catchError((_) => const AuthOptions());
+    // If this fails, the server's answer to the sign-up (captcha_failed) still brings the check up.
+    context.read<Api>().authOptions().then((o) {
+      if (mounted && o.captcha) setState(() => _captcha = true);
+    }, onError: (_) {});
   }
-
-  /// Opens the robot check; null if the person went back.
-  Future<String?> _robotCheck() =>
-      Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const CaptchaScreen()));
 
   @override
   void dispose() {
@@ -62,37 +60,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
+    if (_captcha && _token == null) {
+      showMessage(context, context.s.robotCheckNeeded);
+      return;
+    }
     setState(() => _busy = true);
     final auth = context.read<AuthState>();
-    Future<void> create(String? token) => auth.register(
-          email: _email.text.trim(),
-          password: _password.text,
-          consentVersion: widget.consentVersion,
-          consentStorage: widget.consentStorage,
-          consentLocation: widget.consentLocation,
-          captchaToken: token,
-        );
     try {
-      String? token;
-      if ((await _options).captcha) {
-        token = await _robotCheck();
-        if (token == null) return; // went back from the check
-      }
-      try {
-        await create(token);
-      } on ApiException catch (e) {
-        if (e.code != 'captcha_failed' || !mounted) rethrow;
-        token = await _robotCheck(); // the server wants the check (or the token was too old): once more
-        if (token == null) return;
-        await create(token);
-      }
+      await auth.register(
+        email: _email.text.trim(),
+        password: _password.text,
+        consentVersion: widget.consentVersion,
+        consentStorage: widget.consentStorage,
+        consentLocation: widget.consentLocation,
+        captchaToken: _token,
+      );
       // Home, or "check your email" when the server sent a code
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } on ApiException catch (e) {
       if (!mounted) return;
+      _check.currentState?.reset(); // the server may have used the token up
       if (e.code == 'consent_outdated') {
         showMessage(context, context.s.consentJustUpdated);
         Navigator.pop(context);
+      } else if (e.code == 'captcha_failed') {
+        setState(() => _captcha = true);
+        showMessage(context, context.s.robotCheckNeeded);
       } else {
         showMessage(context, e.message);
       }
@@ -133,6 +126,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               validator: (v) => (v ?? '').length < 8 ? s.passwordTooShort : null,
             ),
+            if (_captcha) ...[
+              const SizedBox(height: 16),
+              RobotCheck(key: _check, onToken: (t) => setState(() => _token = t)),
+            ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _busy ? null : _submit,

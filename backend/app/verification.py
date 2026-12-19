@@ -223,18 +223,19 @@ _CAPTCHA_TITLE = {"en": "Quick check that you are not a robot", "ms": "Semakan p
                   "zh": "快速确认你不是机器人"}
 
 
-def captcha_page(site_key: str, lang: str) -> str:
-    """A small page with the Turnstile widget. The app reads the result from the LumisCaptcha channel:
-    "token:<token>", "expired" or "error:<code>"."""
+def captcha_page(site_key: str, lang: str, theme: str = "auto") -> str:
+    """The Turnstile widget alone, sized to sit under the password field on the sign-up screen (the app shows
+    it in a 70-pixel web view). The app reads the result from the LumisCaptcha channel: "token:<token>",
+    "expired" or "error:<code>". theme is light, dark or auto, to match the app."""
     import html
     key = html.escape(site_key, quote=True)
     title = html.escape(_CAPTCHA_TITLE.get(lang, _CAPTCHA_TITLE["en"]))
+    theme = theme if theme in ("light", "dark", "auto") else "auto"
     return f"""<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<style>body{{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-font-family:system-ui,sans-serif;background:transparent;color:#888}}p{{margin:0 24px 16px;text-align:center}}</style>
+<style>html,body{{margin:0;padding:0;background:transparent;overflow:hidden}}</style>
 <script>
 function send(m){{ if (window.LumisCaptcha) LumisCaptcha.postMessage(m); }}
 function onToken(t){{ send("token:" + t); }}
@@ -243,10 +244,9 @@ function onError(c){{ send("error:" + c); return true; }}
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head><body>
-<p>{title}</p>
 <div class="cf-turnstile" data-sitekey="{key}" data-language="{_CAPTCHA_LANG.get(lang, "en")}"
      data-callback="onToken" data-expired-callback="onExpired" data-error-callback="onError"
-     data-theme="auto"></div>
+     data-theme="{theme}" data-size="flexible"></div>
 </body></html>"""
 
 

@@ -48,12 +48,13 @@ def auth_options(settings: Settings = Depends(get_settings), captcha=Depends(get
 
 
 @router.get("/auth/captcha", response_class=HTMLResponse, include_in_schema=False)
-def captcha_widget(settings: Settings = Depends(get_settings), lang: str = Depends(get_lang)):
-    """The robot check, shown inside the app (a web view). It runs on this server's address, which is the
-    hostname allowed for the Turnstile site key, and hands the token to the app through a JavaScript channel."""
+def captcha_widget(theme: str = "auto", settings: Settings = Depends(get_settings), lang: str = Depends(get_lang)):
+    """The robot check, shown under the password field on the app's sign-up screen (a small web view). It runs
+    on this server's address, which is the hostname allowed for the Turnstile site key, and hands the token to
+    the app through a JavaScript channel. theme: light, dark or auto, to match the app."""
     if not settings.turnstile_site_key:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
-    return HTMLResponse(captcha_page(settings.turnstile_site_key, lang), headers={
+    return HTMLResponse(captcha_page(settings.turnstile_site_key, lang, theme), headers={
         "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; "
                                    "frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline'",
         "Cache-Control": "no-store"})

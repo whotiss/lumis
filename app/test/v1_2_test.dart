@@ -61,7 +61,7 @@ void main() {
 
     test('the captcha page is on the Lumis server, in the app language', () {
       final api = Api(baseUrl: 'https://lumis.example')..language = 'ms';
-      expect(api.captchaPage().toString(), 'https://lumis.example/auth/captcha?lang=ms');
+      expect(api.captchaPage().toString(), 'https://lumis.example/auth/captcha?lang=ms&theme=auto');
     });
   });
 
@@ -129,7 +129,7 @@ void main() {
   test('every v1.2 sentence exists in all three languages', () {
     for (final lang in S.languages) {
       final s = S(lang);
-      for (final text in [s.robotCheck, s.robotCheckIntro, s.checkYourEmail, s.codeSentTo('a@b.c'), s.enterCode,
+      for (final text in [s.robotCheckNeeded, s.robotCheckFailed, s.checkYourEmail, s.codeSentTo('a@b.c'), s.enterCode,
           s.sendNewCode, s.sendNewCodeIn(30), s.newCodeSent, s.noEmailHelp, s.wrongEmailLogOut, s.useFrontCamera,
           s.useBackCamera, s.selfieTip]) {
         expect(text, isNotEmpty);
