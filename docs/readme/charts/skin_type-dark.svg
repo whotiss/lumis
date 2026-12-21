@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="879.0" height="299.0" rx="14" fill="#16182F" stroke="#262948"/>
+<text x="28.0" y="40.0" font-size="19" fill="#F3EFE6" text-anchor="start" font-weight="600">Accuracy by skin type: the biggest gains are where Malaysia needs them</text>
+<text x="28.0" y="64.0" font-size="13.5" fill="#A6A8C6" text-anchor="start" font-weight="400">SCIN test cases, dermatologists&#x27; skin-type estimates. Model v1 to model v3.</text>
+<circle cx="34.0" cy="96.0" r="5.5" fill="#00A888"/>
+<text x="46.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Model v1</text>
+<circle cx="130.0" cy="96.0" r="5.5" fill="#8F8AF5"/>
+<text x="142.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Model v3</text>
+<line x1="230.0" y1="118.0" x2="230.0" y2="232.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="230.0" y="250.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">0%</text>
+<line x1="350.0" y1="118.0" x2="350.0" y2="232.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="350.0" y="250.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">20%</text>
+<line x1="470.0" y1="118.0" x2="470.0" y2="232.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="470.0" y="250.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">40%</text>
+<line x1="590.0" y1="118.0" x2="590.0" y2="232.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="590.0" y="250.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">60%</text>
+<line x1="710.0" y1="118.0" x2="710.0" y2="232.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="710.0" y="250.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">80%</text>
+<line x1="830.0" y1="118.0" x2="830.0" y2="232.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="830.0" y="250.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">100%</text>
+<text x="28.0" y="141.0" font-size="13.5" fill="#F3EFE6" text-anchor="start" font-weight="600">Types I to II</text>
+<text x="28.0" y="157.0" font-size="11.5" fill="#A6A8C6" text-anchor="start" font-weight="400">43 cases</text>
+<line x1="578.6" y1="144.0" x2="634.4" y2="144.0" stroke="#34376A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="578.6" cy="144.0" r="6.5" fill="#00A888" stroke="#16182F" stroke-width="2"/>
+<circle cx="634.4" cy="144.0" r="6.5" fill="#8F8AF5" stroke="#16182F" stroke-width="2"/>
+<text x="566.6" y="149.0" font-size="12.5" fill="#A6A8C6" text-anchor="end" font-weight="400">58.1%</text>
+<text x="646.4" y="149.0" font-size="12.5" fill="#F3EFE6" text-anchor="start" font-weight="600">67.4%</text>
+<text x="28.0" y="179.0" font-size="13.5" fill="#F3EFE6" text-anchor="start" font-weight="600">Types III to IV</text>
+<text x="28.0" y="195.0" font-size="11.5" fill="#A6A8C6" text-anchor="start" font-weight="400">54 cases</text>
+<line x1="485.6" y1="182.0" x2="707.6" y2="182.0" stroke="#34376A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="485.6" cy="182.0" r="6.5" fill="#00A888" stroke="#16182F" stroke-width="2"/>
+<circle cx="707.6" cy="182.0" r="6.5" fill="#8F8AF5" stroke="#16182F" stroke-width="2"/>
+<text x="473.6" y="187.0" font-size="12.5" fill="#A6A8C6" text-anchor="end" font-weight="400">42.6%</text>
+<text x="719.6" y="187.0" font-size="12.5" fill="#F3EFE6" text-anchor="start" font-weight="600">79.6%</text>
+<text x="28.0" y="217.0" font-size="13.5" fill="#F3EFE6" text-anchor="start" font-weight="600">Types V to VI</text>
+<text x="28.0" y="233.0" font-size="11.5" fill="#A6A8C6" text-anchor="start" font-weight="400">16 cases</text>
+<line x1="417.2" y1="220.0" x2="567.2" y2="220.0" stroke="#34376A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="417.2" cy="220.0" r="6.5" fill="#00A888" stroke="#16182F" stroke-width="2"/>
+<circle cx="567.2" cy="220.0" r="6.5" fill="#8F8AF5" stroke="#16182F" stroke-width="2"/>
+<text x="405.2" y="225.0" font-size="12.5" fill="#A6A8C6" text-anchor="end" font-weight="400">31.2%</text>
+<text x="579.2" y="225.0" font-size="12.5" fill="#F3EFE6" text-anchor="start" font-weight="600">56.2%</text>
+<text x="28.0" y="280.0" font-size="11.5" fill="#A6A8C6" text-anchor="start" font-weight="400">16 cases in the darkest group: the direction is clear, the size is not.</text>
+</svg>

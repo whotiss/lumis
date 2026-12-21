@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" width="880" height="410" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="879.0" height="409.0" rx="14" fill="#16182F" stroke="#262948"/>
+<text x="28.0" y="40.0" font-size="19" fill="#F3EFE6" text-anchor="start" font-weight="600">The one-time test: 121 phone-photo cases no model had seen</text>
+<text x="28.0" y="64.0" font-size="13.5" fill="#A6A8C6" text-anchor="start" font-weight="400">SCIN test split, opened once after model v3 was frozen. Numbers on the columns are model v3.</text>
+<rect x="28.0" y="90.0" width="12.0" height="12.0" rx="3" fill="#00A888"/>
+<text x="46.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Model v1</text>
+<rect x="124.0" y="90.0" width="12.0" height="12.0" rx="3" fill="#E76624"/>
+<text x="142.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Claude Haiku 5.5 asked directly</text>
+<rect x="381.0" y="90.0" width="12.0" height="12.0" rx="3" fill="#8F8AF5"/>
+<text x="399.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Model v3 (live)</text>
+<line x1="70.0" y1="330.0" x2="852.0" y2="330.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="334.0" font-size="11.5" fill="#A6A8C6" text-anchor="end" font-weight="400">0%</text>
+<line x1="70.0" y1="289.6" x2="852.0" y2="289.6" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="293.6" font-size="11.5" fill="#A6A8C6" text-anchor="end" font-weight="400">20%</text>
+<line x1="70.0" y1="249.2" x2="852.0" y2="249.2" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="253.2" font-size="11.5" fill="#A6A8C6" text-anchor="end" font-weight="400">40%</text>
+<line x1="70.0" y1="208.8" x2="852.0" y2="208.8" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="212.8" font-size="11.5" fill="#A6A8C6" text-anchor="end" font-weight="400">60%</text>
+<line x1="70.0" y1="168.4" x2="852.0" y2="168.4" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="172.4" font-size="11.5" fill="#A6A8C6" text-anchor="end" font-weight="400">80%</text>
+<line x1="70.0" y1="128.0" x2="852.0" y2="128.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="132.0" font-size="11.5" fill="#A6A8C6" text-anchor="end" font-weight="400">100%</text>
+<path d="M87.9,330.0 v-87.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v87.9 z" fill="#00A888"/>
+<path d="M113.9,330.0 v-107.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v107.9 z" fill="#E76624"/>
+<path d="M139.9,330.0 v-136.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v136.2 z" fill="#8F8AF5"/>
+<text x="151.9" y="182.8" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">69</text>
+<text x="125.9" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Accuracy</text>
+<text x="125.9" y="367.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">121 cases</text>
+<path d="M199.6,330.0 v-94.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v94.0 z" fill="#00A888"/>
+<path d="M225.6,330.0 v-126.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v126.3 z" fill="#E76624"/>
+<path d="M251.6,330.0 v-128.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v128.7 z" fill="#8F8AF5"/>
+<text x="263.6" y="190.3" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">66</text>
+<text x="237.6" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Avg sensitivity</text>
+<path d="M311.3,330.0 v-117.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v117.2 z" fill="#00A888"/>
+<path d="M337.3,330.0 v-177.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v177.8 z" fill="#E76624"/>
+<path d="M363.3,330.0 v-177.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v177.8 z" fill="#8F8AF5"/>
+<text x="375.3" y="141.2" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">90</text>
+<text x="349.3" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Acne</text>
+<text x="349.3" y="367.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">10 cases</text>
+<path d="M423.0,330.0 v-85.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v85.3 z" fill="#00A888"/>
+<path d="M449.0,330.0 v-111.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v111.3 z" fill="#E76624"/>
+<path d="M475.0,330.0 v-140.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v140.2 z" fill="#8F8AF5"/>
+<text x="487.0" y="178.8" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">71</text>
+<text x="461.0" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Eczema</text>
+<text x="461.0" y="367.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">77</text>
+<path d="M534.7,330.0 v-89.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v89.3 z" fill="#00A888"/>
+<path d="M560.7,330.0 v-73.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v73.8 z" fill="#E76624"/>
+<path d="M586.7,330.0 v-104.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v104.7 z" fill="#8F8AF5"/>
+<text x="598.7" y="214.3" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">54</text>
+<text x="572.7" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Psoriasis</text>
+<text x="572.7" y="367.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">13</text>
+<path d="M646.4,330.0 v-81.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v81.0 z" fill="#00A888"/>
+<path d="M672.4,330.0 v-70.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v70.3 z" fill="#E76624"/>
+<path d="M698.4,330.0 v-123.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v123.7 z" fill="#8F8AF5"/>
+<text x="710.4" y="195.3" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">63</text>
+<text x="684.4" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Tinea</text>
+<text x="684.4" y="367.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">19</text>
+<path d="M758.1,330.0 v-97.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v97.0 z" fill="#00A888"/>
+<path d="M784.1,330.0 v-198.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v198.0 z" fill="#E76624"/>
+<path d="M810.1,330.0 v-97.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v97.0 z" fill="#8F8AF5"/>
+<text x="822.1" y="222.0" font-size="11.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">50</text>
+<text x="796.1" y="350.0" font-size="12.5" fill="#F3EFE6" text-anchor="middle" font-weight="600">Scabies</text>
+<text x="796.1" y="367.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">2</text>
+<line x1="70.0" y1="330.0" x2="852.0" y2="330.0" stroke="#34376A" stroke-width="1" stroke-linecap="round"/>
+<text x="28.0" y="392.0" font-size="11.5" fill="#A6A8C6" text-anchor="start" font-weight="400">v3 minus v1, 95% interval: accuracy +13.2 to +34.7 points, average sensitivity +4.4 to +30.8. Scabies has 2 test cases: one case is 50 points.</text>
+</svg>

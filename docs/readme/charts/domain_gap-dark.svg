@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" width="880" height="290" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="879.0" height="289.0" rx="14" fill="#16182F" stroke="#262948"/>
+<text x="28.0" y="40.0" font-size="19" fill="#F3EFE6" text-anchor="start" font-weight="600">The first model lost almost half its accuracy on phone photos</text>
+<text x="28.0" y="64.0" font-size="13.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Model v1 (EfficientNet-B0, DermNet only): 972 DermNet test images vs 517 SCIN phone-photo cases.</text>
+<circle cx="34.0" cy="96.0" r="5" fill="#16182F" stroke="#00A888" stroke-width="2.5"/>
+<text x="46.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">DermNet clinical photos</text>
+<circle cx="235.0" cy="96.0" r="5.5" fill="#00A888"/>
+<text x="247.0" y="100.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">SCIN phone photos</text>
+<line x1="230.0" y1="118.0" x2="230.0" y2="230.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="230.0" y="248.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">0%</text>
+<line x1="350.0" y1="118.0" x2="350.0" y2="230.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="350.0" y="248.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">20%</text>
+<line x1="470.0" y1="118.0" x2="470.0" y2="230.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="470.0" y="248.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">40%</text>
+<line x1="590.0" y1="118.0" x2="590.0" y2="230.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="590.0" y="248.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">60%</text>
+<line x1="710.0" y1="118.0" x2="710.0" y2="230.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="710.0" y="248.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">80%</text>
+<line x1="830.0" y1="118.0" x2="830.0" y2="230.0" stroke="#23264A" stroke-width="1" stroke-linecap="round"/>
+<text x="830.0" y="248.0" font-size="11.5" fill="#A6A8C6" text-anchor="middle" font-weight="400">100%</text>
+<text x="28.0" y="145.0" font-size="13.5" fill="#F3EFE6" text-anchor="start" font-weight="400">Accuracy</text>
+<line x1="456.2" y1="140.0" x2="623.0" y2="140.0" stroke="#34376A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="623.0" cy="140.0" r="6" fill="#16182F" stroke="#00A888" stroke-width="2.5"/>
+<circle cx="456.2" cy="140.0" r="6.5" fill="#00A888" stroke="#16182F" stroke-width="2"/>
+<text x="635.0" y="145.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">65.5%</text>
+<text x="444.2" y="145.0" font-size="12.5" fill="#F3EFE6" text-anchor="end" font-weight="600">37.7%</text>
+<text x="28.0" y="181.0" font-size="13.5" fill="#F3EFE6" text-anchor="start" font-weight="400">Average sensitivity</text>
+<line x1="453.2" y1="176.0" x2="626.6" y2="176.0" stroke="#34376A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="626.6" cy="176.0" r="6" fill="#16182F" stroke="#00A888" stroke-width="2.5"/>
+<circle cx="453.2" cy="176.0" r="6.5" fill="#00A888" stroke="#16182F" stroke-width="2"/>
+<text x="638.6" y="181.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">66.1%</text>
+<text x="441.2" y="181.0" font-size="12.5" fill="#F3EFE6" text-anchor="end" font-weight="600">37.2%</text>
+<text x="28.0" y="217.0" font-size="13.5" fill="#F3EFE6" text-anchor="start" font-weight="400">Results rated High</text>
+<line x1="272.0" y1="212.0" x2="423.8" y2="212.0" stroke="#34376A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="423.8" cy="212.0" r="6" fill="#16182F" stroke="#00A888" stroke-width="2.5"/>
+<circle cx="272.0" cy="212.0" r="6.5" fill="#00A888" stroke="#16182F" stroke-width="2"/>
+<text x="435.8" y="217.0" font-size="12.5" fill="#A6A8C6" text-anchor="start" font-weight="400">32.3%</text>
+<text x="260.0" y="217.0" font-size="12.5" fill="#F3EFE6" text-anchor="end" font-weight="600">7.0%</text>
+<text x="28.0" y="272.0" font-size="11.5" fill="#A6A8C6" text-anchor="start" font-weight="400">Cropping phone photos to the center square did not help (36.9%). This finding set the direction for the rest of the build.</text>
+</svg>

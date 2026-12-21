@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="879.0" height="399.0" rx="14" fill="#FFFFFF" stroke="#E6E1D6"/>
+<text x="28.0" y="40.0" font-size="19" fill="#1C1B3A" text-anchor="start" font-weight="600">Choosing the final model: five-fold cross-validation on 482 phone-photo cases</text>
+<text x="28.0" y="64.0" font-size="13.5" fill="#5E5C7A" text-anchor="start" font-weight="400">Sensitivity per condition. Numbers on the columns are MedSigLIP + classifier, the model that became v3.</text>
+<rect x="28.0" y="90.0" width="12.0" height="12.0" rx="3" fill="#00A88A"/>
+<text x="46.0" y="100.0" font-size="12.5" fill="#5E5C7A" text-anchor="start" font-weight="400">Model v1 (EfficientNet-B0)</text>
+<rect x="250.0" y="90.0" width="12.0" height="12.0" rx="3" fill="#E0772F"/>
+<text x="268.0" y="100.0" font-size="12.5" fill="#5E5C7A" text-anchor="start" font-weight="400">Claude Haiku 5.5 asked directly</text>
+<rect x="507.0" y="90.0" width="12.0" height="12.0" rx="3" fill="#4C46D1"/>
+<text x="525.0" y="100.0" font-size="12.5" fill="#5E5C7A" text-anchor="start" font-weight="400">MedSigLIP + classifier</text>
+<line x1="70.0" y1="330.0" x2="852.0" y2="330.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="334.0" font-size="11.5" fill="#5E5C7A" text-anchor="end" font-weight="400">0%</text>
+<line x1="70.0" y1="289.6" x2="852.0" y2="289.6" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="293.6" font-size="11.5" fill="#5E5C7A" text-anchor="end" font-weight="400">20%</text>
+<line x1="70.0" y1="249.2" x2="852.0" y2="249.2" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="253.2" font-size="11.5" fill="#5E5C7A" text-anchor="end" font-weight="400">40%</text>
+<line x1="70.0" y1="208.8" x2="852.0" y2="208.8" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="212.8" font-size="11.5" fill="#5E5C7A" text-anchor="end" font-weight="400">60%</text>
+<line x1="70.0" y1="168.4" x2="852.0" y2="168.4" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="172.4" font-size="11.5" fill="#5E5C7A" text-anchor="end" font-weight="400">80%</text>
+<line x1="70.0" y1="128.0" x2="852.0" y2="128.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="62.0" y="132.0" font-size="11.5" fill="#5E5C7A" text-anchor="end" font-weight="400">100%</text>
+<path d="M87.9,330.0 v-70.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v70.9 z" fill="#00A88A"/>
+<path d="M113.9,330.0 v-117.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v117.6 z" fill="#E0772F"/>
+<path d="M139.9,330.0 v-149.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v149.7 z" fill="#4C46D1"/>
+<text x="151.9" y="169.3" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">76</text>
+<text x="125.9" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Accuracy</text>
+<path d="M199.6,330.0 v-65.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v65.7 z" fill="#00A88A"/>
+<path d="M225.6,330.0 v-107.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v107.1 z" fill="#E0772F"/>
+<path d="M251.6,330.0 v-131.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v131.3 z" fill="#4C46D1"/>
+<text x="263.6" y="187.7" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">67</text>
+<text x="237.6" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Avg sensitivity</text>
+<path d="M311.3,330.0 v-74.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v74.8 z" fill="#00A88A"/>
+<path d="M337.3,330.0 v-153.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v153.6 z" fill="#E0772F"/>
+<path d="M363.3,330.0 v-173.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v173.8 z" fill="#4C46D1"/>
+<text x="375.3" y="145.2" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">88</text>
+<text x="349.3" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Acne</text>
+<path d="M423.0,330.0 v-76.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v76.8 z" fill="#00A88A"/>
+<path d="M449.0,330.0 v-131.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v131.3 z" fill="#E0772F"/>
+<path d="M475.0,330.0 v-155.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v155.6 z" fill="#4C46D1"/>
+<text x="487.0" y="163.4" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">79</text>
+<text x="461.0" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Eczema</text>
+<path d="M534.7,330.0 v-52.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v52.6 z" fill="#00A88A"/>
+<path d="M560.7,330.0 v-86.9 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v86.9 z" fill="#E0772F"/>
+<path d="M586.7,330.0 v-137.4 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v137.4 z" fill="#4C46D1"/>
+<text x="598.7" y="181.6" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">70</text>
+<text x="572.7" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Psoriasis</text>
+<path d="M646.4,330.0 v-60.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v60.6 z" fill="#00A88A"/>
+<path d="M672.4,330.0 v-66.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v66.7 z" fill="#E0772F"/>
+<path d="M698.4,330.0 v-127.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v127.3 z" fill="#4C46D1"/>
+<text x="710.4" y="191.7" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">65</text>
+<text x="684.4" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Tinea</text>
+<path d="M758.1,330.0 v-63.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v63.3 z" fill="#00A88A"/>
+<path d="M784.1,330.0 v-97.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v97.0 z" fill="#E0772F"/>
+<path d="M810.1,330.0 v-63.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 v63.3 z" fill="#4C46D1"/>
+<text x="822.1" y="255.7" font-size="11.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">33</text>
+<text x="796.1" y="350.0" font-size="12.5" fill="#1C1B3A" text-anchor="middle" font-weight="600">Scabies</text>
+<text x="796.1" y="367.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">of 6 cases</text>
+<line x1="70.0" y1="330.0" x2="852.0" y2="330.0" stroke="#D9D3C6" stroke-width="1" stroke-linecap="round"/>
+<text x="28.0" y="382.0" font-size="11.5" fill="#5E5C7A" text-anchor="start" font-weight="400">Rule fixed in advance: replace v1 only if average sensitivity and macro F1 are higher, tinea and accuracy not lower, DermNet accuracy down at most 3 points. Passed.</text>
+</svg>

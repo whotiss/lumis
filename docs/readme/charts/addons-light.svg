@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="879.0" height="339.0" rx="14" fill="#FFFFFF" stroke="#E6E1D6"/>
+<text x="28.0" y="40.0" font-size="19" fill="#1C1B3A" text-anchor="start" font-weight="600">Add-ons tested on top of MedSigLIP: none adopted</text>
+<text x="28.0" y="64.0" font-size="13.5" fill="#5E5C7A" text-anchor="start" font-weight="400">Change in average sensitivity, points, with paired-bootstrap 95% interval where reported.</text>
+<line x1="360.0" y1="104.0" x2="360.0" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="360.0" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">-8</text>
+<line x1="403.6" y1="104.0" x2="403.6" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="403.6" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">-6</text>
+<line x1="447.3" y1="104.0" x2="447.3" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="447.3" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">-4</text>
+<line x1="490.9" y1="104.0" x2="490.9" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="490.9" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">-2</text>
+<line x1="534.5" y1="104.0" x2="534.5" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="534.5" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">0</text>
+<line x1="578.2" y1="104.0" x2="578.2" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="578.2" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+2</text>
+<line x1="621.8" y1="104.0" x2="621.8" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="621.8" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+4</text>
+<line x1="665.5" y1="104.0" x2="665.5" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="665.5" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+6</text>
+<line x1="709.1" y1="104.0" x2="709.1" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="709.1" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+8</text>
+<line x1="752.7" y1="104.0" x2="752.7" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="752.7" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+10</text>
+<line x1="796.4" y1="104.0" x2="796.4" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="796.4" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+12</text>
+<line x1="840.0" y1="104.0" x2="840.0" y2="270.0" stroke="#EEEAE1" stroke-width="1" stroke-linecap="round"/>
+<text x="840.0" y="288.0" font-size="11.5" fill="#5E5C7A" text-anchor="middle" font-weight="400">+14</text>
+<line x1="534.5" y1="98.0" x2="534.5" y2="272.0" stroke="#5E5C7A" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="540.5" y="100.0" font-size="11.5" fill="#5E5C7A" text-anchor="start" font-weight="400">no change</text>
+<text x="28.0" y="129.0" font-size="13" fill="#1C1B3A" text-anchor="start" font-weight="400">A. Wider regularization range</text>
+<line x1="512.7" y1="124.0" x2="802.9" y2="124.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<line x1="512.7" y1="119.0" x2="512.7" y2="129.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<line x1="802.9" y1="119.0" x2="802.9" y2="129.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="619.6" cy="124.0" r="5.5" fill="#4C46D1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="619.6" y="114.0" font-size="12" fill="#1C1B3A" text-anchor="middle" font-weight="600">+3.9</text>
+<text x="28.0" y="163.0" font-size="13" fill="#1C1B3A" text-anchor="start" font-weight="400">B. Average all photos of a case</text>
+<circle cx="482.2" cy="158.0" r="5.5" fill="#4C46D1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="470.2" y="163.0" font-size="12" fill="#1C1B3A" text-anchor="end" font-weight="600">-2.4</text>
+<text x="28.0" y="197.0" font-size="13" fill="#1C1B3A" text-anchor="start" font-weight="400">C. Small neural-network head</text>
+<circle cx="510.5" cy="192.0" r="5.5" fill="#4C46D1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="498.5" y="197.0" font-size="12" fill="#1C1B3A" text-anchor="end" font-weight="600">-1.1</text>
+<text x="28.0" y="231.0" font-size="13" fill="#1C1B3A" text-anchor="start" font-weight="400">D. Intake answers as inputs</text>
+<line x1="475.6" y1="226.0" x2="556.4" y2="226.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<line x1="475.6" y1="221.0" x2="475.6" y2="231.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<line x1="556.4" y1="221.0" x2="556.4" y2="231.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="519.3" cy="226.0" r="5.5" fill="#4C46D1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="519.3" y="216.0" font-size="12" fill="#1C1B3A" text-anchor="middle" font-weight="600">-0.7</text>
+<text x="28.0" y="265.0" font-size="13" fill="#1C1B3A" text-anchor="start" font-weight="400">E. Claude&#x27;s pick, combined by Bayes&#x27; rule</text>
+<line x1="392.7" y1="260.0" x2="532.4" y2="260.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<line x1="392.7" y1="255.0" x2="392.7" y2="265.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<line x1="532.4" y1="255.0" x2="532.4" y2="265.0" stroke="#4C46D1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="462.5" cy="260.0" r="5.5" fill="#4C46D1" stroke="#FFFFFF" stroke-width="2"/>
+<text x="462.5" y="250.0" font-size="12" fill="#1C1B3A" text-anchor="middle" font-weight="600">-3.3</text>
+<text x="28.0" y="322.0" font-size="11.5" fill="#5E5C7A" text-anchor="start" font-weight="400">Adopt only if the whole interval is above zero, tinea is not lower and no scabies case is lost. Adding Claude&#x27;s own pick made the model worse.</text>
+</svg>
