@@ -42,3 +42,6 @@ uploads/
 # Large local archives and report backups (kept on disk, not in git)
 *.tgz
 docs/report/*_before_*.docx
+
+# Word lock files
+~$*
