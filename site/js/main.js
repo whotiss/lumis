@@ -19,13 +19,16 @@ const onScreen = (n, label) => { $('#screenname').textContent = label; };
 (async () => {
   try {
     const { LumisPhone } = await import('./phone3d.js');
+    $('#phone').classList.add('loading');
     phone = new LumisPhone($('#phone'), { onScreen, labels });
     window.lumisPhone = phone;
     await phone.ready;
+    $('#phone').classList.remove('loading');
     phone.screen.onLook = lookNow; lookNow();
     if (active) phone.setPose(active.dataset.pose, active.dataset.screen);
   } catch (e) {                                          // no WebGL: a flat picture of the app instead
     console.warn('3D phone unavailable:', e);
+    $('#phone').classList.remove('loading');
     $('#phone').innerHTML = '<img class="fallback" src="assets/app/en_dark/home.webp" alt="The Lumis home screen">';
     phone = null;
   }

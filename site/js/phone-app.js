@@ -74,7 +74,11 @@ export class PhoneApp {
     if (id.startsWith('pdf_')) return [`report_${id[4]}`];
     return all;
   }
-  ready(id) { return Promise.all(this.needs(id).map(n => this.load(n))); }
+  /** Waits for the screen itself. Its switches and dialogs follow by themselves, so a slow connection never holds up a tap. */
+  ready(id) {
+    const all = this.needs(id).map(n => this.load(n)), k = id.match(/^result_(.)/)?.[1];
+    return k && Object.keys(this.saved[k] || {}).length ? Promise.all(all) : all[0];
+  }
 
   // ---------------------------------------------------------------- moving between screens
   freeze() { this.snap.getContext('2d').drawImage(this.canvas, 0, 0); }
@@ -97,6 +101,7 @@ export class PhoneApp {
 
   /** Opens a screen from outside the phone (the story, the gallery of screens). "#x" after an id scrolls to a part of it. */
   open(id) {
+    if (!this.map) return;                                // still loading: main.js opens the current screen once ready
     const [name, part] = id.split('#');
     this.stack = name === 'welcome' ? [] : /^(login|consent|create_account|check_email)$/.test(name) ? [{ id: 'welcome', scroll: 0 }] : [{ id: 'home', scroll: 0 }];
     if (/^(camera|review|questions|analyzing)/.test(name)) { this.shot = 'A'; if (name !== 'questions') this.answers = {}; }
