@@ -8,6 +8,7 @@
 
 # Data and models (these live in Google Drive, never in git)
 data/
+!site/data/
 # ...except the backend's reference data (conditions, clinic directory), which the server needs
 !backend/app/data/
 datasets/

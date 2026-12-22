@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumis: a skin-screening aid for Malaysia</title>
+<meta name="description" content="Take a photo, see which of five common skin conditions it looks most like and how sure Lumis is, and find a dermatologist nearby.">
+<meta name="theme-color" content="#0F1022">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230F1022'/%3E%3Cpath fill='%23C9C6FF' d='M50,14 C51.5,42 58,48.500 86,50 C58,51.500 51.500,58 50,86 C48.500,58 42,51.500 14,50 C42,48.500 48.500,42 50,14 Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
+</head>
+<body class="night">
+<a class="skip" href="#numbers">Skip to the results</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 100 100"><path d="M50,4 C52,40 60,48 96,50 C60,52 52,60 50,96 C48,60 40,52 4,50 C40,48 48,40 50,4 Z"/></symbol></svg>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#top"><svg class="star"><use href="#star"/></svg>Lumis</a>
+  <a class="hide" href="#screens">App</a>
+  <a class="hide" href="#confidence">Confidence</a>
+  <a class="hide" href="#model">Model</a>
+  <a class="hide" href="#people">People</a>
+  <a class="hide" href="#limits">Limits</a>
+  <a href="source.html">Source and backend</a>
+  <button class="btn glass present" type="button" id="present">Present</button>
+</nav>
+
+<main id="top">
+<section class="story" aria-label="How Lumis works">
+  <div class="stage">
+    <div class="sky"></div>
+    <div id="phone" role="img" aria-label="A 3D phone running a click-through of the Lumis app"></div>
+    <div class="anno" data-part="Screen" data-at="-3.4,4.6,0" data-side="left"><span></span><div><b>Screen</b><span class="more" style="all:unset">Shows the result and the advice. All of the wording comes from the server.</span></div></div>
+    <div class="anno" data-part="CameraModule" data-at="0,0,0" data-side="top"><span></span><div><b>Camera</b><span class="more" style="all:unset">Takes the photo inside a square guide.</span></div></div>
+    <div class="anno" data-part="Chip" data-at="0,0,0" data-side="bottom"><span></span><div><b>Phone chip</b><span class="more" style="all:unset">Crops and resizes the photo. The AI model isn't here.</span></div></div>
+    <div class="stagebar"><span>On screen: <b id="screenname">Welcome</b></span><span class="seg" role="group" aria-label="The app's appearance"><button type="button" id="pdark" aria-pressed="true">Dark</button><button type="button" id="plight" aria-pressed="false">Light</button></span><select id="plang" aria-label="The app's language"><option value="en">English</option><option value="ms">Melayu</option><option value="zh">中文</option></select><button class="btn glass" type="button" id="restart">Start over</button></div>
+  </div>
+  <div class="steps">
+    <div class="step hero" data-pose="hero" data-screen="welcome" data-slide="Welcome"><div class="copy">
+      <h1>Lumis</h1>
+      <p class="lede">A skin-screening aid for Malaysia. Take a photo, see what it looks most like and how sure Lumis is, and find a dermatologist nearby.</p>
+      <div class="row"><a class="btn main" href="#say">See how it works</a><button class="btn glass" type="button" data-ask="">Ask a question</button></div>
+      <p class="disclaimer">The phone works. Tap its screen to use the app, then scroll inside it. Drag sideways to turn it. Lumis is not a medical diagnosis.</p>
+    </div></div>
+    <div class="step" id="say" data-pose="say" data-screen="start" data-slide="Start with a question"><div class="copy">
+      <h2>It asks before it looks</h2>
+      <p class="lede">The first question is what you are checking. If nothing is visible on your skin, Lumis doesn't screen it, because the model has no answer for healthy skin.</p>
+    </div></div>
+    <div class="step" data-pose="photo" data-screen="camera" data-slide="Take the photo"><div class="copy">
+      <h2>One close photo</h2>
+      <p class="lede">A square guide sets the distance, and live hints check the light and whether your hand is steady. What you see in the square is exactly what gets sent.</p>
+    </div></div>
+    <div class="step" data-pose="questions" data-screen="questions" data-slide="Three questions"><div class="copy">
+      <h2>Three quick questions</h2>
+      <p class="lede">How long, how itchy, is it changing. They are optional and don't change the result. They are there for a doctor to read later.</p>
+    </div></div>
+    <div class="step" data-pose="analyzing" data-screen="analyzing" data-slide="Two AIs, four seconds"><div class="copy">
+      <h2>Two AIs, about four seconds</h2>
+      <p class="lede">The Lumis model picks the closest of five conditions. At the same time, Claude checks that there is skin in the photo and describes it. Claude can't change the result.</p>
+      <button class="btn glass" type="button" data-ask="What does Claude do in Lumis?">Why two?</button>
+    </div></div>
+    <div class="step" data-pose="result" data-screen="result_A" data-slide="The result"><div class="copy">
+      <h2>A star, not a percentage</h2>
+      <p class="lede">A bright star means Lumis is fairly sure. A dim one means it isn't, and it says so in words. Every result ends with what to do next.</p>
+      <p class="disclaimer">This is Photo A from the user study, with the real model's result. Choose the gallery in the phone's camera to try Photo B, which Lumis is less sure about.</p>
+    </div></div>
+    <div class="step" data-pose="clinics" data-screen="clinics" data-slide="Find a dermatologist"><div class="copy">
+      <h2>Then a real person</h2>
+      <p class="lede">73 places in the Klang Valley where a listed dermatologist practices, nearest first, with a call or directions in one tap. Your location is never stored.</p>
+    </div></div>
+    <div class="step" data-pose="apart" data-screen="home" data-slide="Inside the phone"><div class="copy">
+      <h2>What the phone does, and doesn't</h2>
+      <p class="lede">The phone takes the photo and shows the answer. The AI is 1.71 GB and needs 2.2 GB of memory, so it runs on a server in Singapore. That also means the model can improve without an app update.</p>
+      <a class="btn glass" href="source.html#map">See the backend</a>
+    </div></div>
+  </div>
+</section>
+
+<section class="dawn" id="why" data-slide="Why Lumis"><div class="hold"><div class="n"></div><div class="d"></div><div class="say">
+  <h2>In a hot, humid country, skin trouble is common. Seeing a dermatologist often isn't.</h2>
+  <p class="lede">Cost, distance and not knowing if it's serious make people wait, or guess from the internet. Lumis gives them a careful first look and a next step.</p>
+</div></div></section>
+
+<section class="day sec" id="numbers" data-slide="The numbers"><div class="wrap">
+  <div class="head"><h2>Measured, not promised</h2></div>
+  <div class="facts">
+    <div><b>69.4%</b><span>right on 121 phone photos no model had seen. The first model got 45.5%.</span></div>
+    <div><b>87.8%</b><span>right when it says High confidence, which it does for two photos in three</span></div>
+    <div><b>4.1 s</b><span>for a full screening on the live server (median)</span></div>
+    <div><b>91.8</b><span>out of 100 for usability, from 21 people. 68 is the benchmark.</span></div>
+    <div><b>5</b><span>conditions: acne, eczema, psoriasis, scabies and fungal infection</span></div>
+    <div><b>3</b><span>languages: English, Malay and Simplified Chinese</span></div>
+    <div><b>190 / 190</b><span>photos without skin caught, and no real phone photo turned away</span></div>
+    <div><b>263</b><span>automated tests passing: 227 on the server and 36 in the app</span></div>
+  </div>
+</div></section>
+
+<section class="night sec" id="screens" data-slide="Every screen" style="padding-bottom:70px">
+  <div class="wrap"><div class="head"><h2>Every screen of the app</h2><p class="lede">Pick one to open it on the 3D phone.</p></div></div>
+  <div class="strip" id="strip"></div>
+</section>
+
+<section class="day sec" id="confidence" data-slide="Confidence"><div class="wrap two">
+  <div class="stack" style="gap:26px">
+    <h2>It tells you when it isn't sure</h2>
+    <p class="lede">Behind each result is a score that was corrected until it matched how often the model is really right. The app turns that score into words. Move it and see what a person would read.</p>
+    <div data-chart="bands"></div>
+    <p class="small muted">The High line, 0.64, came from a rule fixed before the results: the lowest score at which at least 20 validation images are right 85% of the time.</p>
+  </div>
+  <div class="card demo">
+    <div class="glow"><svg viewBox="0 0 100 100" id="dstar" aria-hidden="true"><path d="M50,4 C52,40 60,48 96,50 C60,52 52,60 50,96 C48,60 40,52 4,50 C40,48 48,40 50,4 Z"/></svg></div>
+    <div class="words" aria-live="polite"><h3 id="dband"></h3><p id="dhead" style="color:var(--ink)"></p><p id="dadv" class="small muted"></p></div>
+    <label class="sl"><span>The model's score: <b id="dval" style="font-weight:500;color:var(--ink)"></b></span><input type="range" min="21" max="99" value="82" id="dscore"></label>
+    <div class="scale"><span>0.21</span><span style="left:55.1%">0.64: High starts</span><span style="left:100%">0.99</span></div>
+    <label class="check"><input type="checkbox" id="dscab"> The closest condition is scabies</label>
+  </div>
+</div></section>
+
+<section class="day sec" id="model" data-slide="Refining the model" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Six steps to a model worth using</h2><p class="lede">Each step ended with a measurement, and the measurement decided the next one. Two of the six were dead ends, and both are reported.</p></div>
+  <div class="tabs" role="tablist" aria-label="Model steps"></div>
+  <div class="pane"><div class="stack"><h3>Start with what works on clinic photos</h3><p>Three networks were fine-tuned on DermNet, an atlas of professional photos. EfficientNet-B0 found the most cases per condition, so it became model v1.</p><p>It got <b>65.5%</b> on the DermNet test.</p></div><div class="card" data-chart="backbones"></div></div>
+  <div class="pane" hidden><div class="stack"><h3>Then try it on real phone photos</h3><p>People don't take atlas photos. On pictures they took themselves, v1 fell to <b>37.7%</b>. Cropping didn't help.</p><p>This changed the project. The rest of the work was about closing this gap.</p></div><div class="card" data-chart="gap"></div></div>
+  <div class="pane" hidden><div class="stack"><h3>A better score that was a trap</h3><p>Model v2 trained further on phone photos, and its accuracy jumped. But 64% of those photos are eczema, and it had learned that a phone photo means eczema.</p><p>Calling a fungal infection eczema can lead to steroid cream, which makes it worse. <b>v2 was rejected.</b></p></div><div class="card" data-chart="v2"></div></div>
+  <div class="pane" hidden><div class="stack"><h3>Stand on a medical encoder</h3><p>MedSigLIP is a Google model already trained on medical images. It stays frozen and turns each photo into numbers. A small classifier learns the five conditions from those.</p><p>It beat v1, and it beat asking Claude directly.</p></div><div class="card" data-chart="encoder"></div></div>
+  <div class="pane" hidden><div class="stack"><h3>Five extras, none adopted</h3><p>Each add-on had to clearly help, by a rule written down first. None did. Mixing in Claude's own opinion made the model worse.</p><p>That is evidence for keeping Claude's role small.</p></div><div class="card" data-chart="addons"></div></div>
+  <div class="pane" hidden><div class="stack"><h3>One test, opened once</h3><p>With everything frozen, model v3 met 121 cases that no model had seen. The notebook refuses to run that test a second time.</p><p><b>69.4%</b>, against 45.5% for v1 and 55.4% for Claude. v3 is the model in the app.</p></div><div class="card" data-chart="final"></div></div>
+</div></section>
+
+<section class="day sec" id="fair" data-slide="Conditions and skin types" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>The biggest gains were on medium and darker skin</h2><p class="lede">Model v3 improved every group. The darkest group is still behind, and with 16 cases its size is uncertain.</p></div>
+  <div class="two top"><div class="card" data-chart="skin"></div><div class="card" data-chart="percondition"></div></div>
+</div></section>
+
+<section class="day sec" id="data" data-slide="The data" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Two kinds of photo</h2><p class="lede">DermNet teaches what conditions look like in a clinic. SCIN, from Google, shows what people photograph at home, labeled by dermatologists.</p></div>
+  <div class="two top"><div class="card" data-chart="classes"></div><div class="card" data-chart="scin"></div></div>
+  <ul class="plain" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:36px">
+    <li><svg class="star"><use href="#star"/></svg><span>165 images with no skin in them were found with heatmaps and removed. Some "scabies" photos were of insects.</span></li>
+    <li><svg class="star"><use href="#star"/></svg><span>Look-alike photos and photos of the same case never sit on both sides of a test.</span></li>
+    <li><svg class="star"><use href="#star"/></svg><span>Neither dataset is in the app, on this site or in the repository.</span></li>
+  </ul>
+</div></section>
+
+<section class="day sec" id="claude" data-slide="What Claude may do" style="padding-top:0"><div class="wrap two">
+  <div class="stack" style="gap:26px"><h2>A second AI on a short leash</h2><p class="lede">Claude sees the photo, never your details. Its limits are fixed in the code and tested.</p>
+    <div class="two top" style="gap:28px">
+      <div class="stack"><h4>It may</h4><ul class="plain"><li><svg class="star"><use href="#star"/></svg><span>Stop a photo with no skin in it</span></li><li><svg class="star"><use href="#star"/></svg><span>Describe what is visible in two short sentences</span></li><li><svg class="star"><use href="#star"/></svg><span>Make the advice more careful</span></li></ul></div>
+      <div class="stack"><h4>It may not</h4><ul class="plain"><li><i class="no"></i><span>Choose or change the condition</span></li><li><i class="no"></i><span>Raise or lower the confidence</span></li><li><i class="no"></i><span>Name a disease, a cause or a treatment</span></li></ul></div>
+    </div>
+  </div>
+  <div class="card" data-chart="time"></div>
+</div></section>
+
+<section class="day sec" id="people" data-slide="What people did" style="padding-top:0"><div class="wrap two">
+  <div class="card" data-chart="tasks"></div>
+  <div class="stack" style="gap:22px"><h2>21 people, one phone</h2><p class="lede">Everyone finished both screenings and found a clinic. They rated it <b style="color:var(--ink);font-weight:500">91.8 out of 100</b>.</p>
+    <p>One target was missed. Only 14 could explain Low confidence by the strict rule, though 20 would still see a doctor, which is what it is for.</p>
+    <p class="small muted">Most were students, and they used two supplied sample photos, not their own skin. The score shows that Lumis is easy to use, not that it is right.</p></div>
+</div></section>
+
+<section class="day sec" id="limits" data-slide="Limits and next steps" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>What it can't do yet</h2></div>
+  <div class="two top">
+    <div class="stack"><h3>Limits</h3><ul class="plain">
+      <li><i class="no"></i><span>It always picks one of five, even for healthy skin, and can't recognize skin cancer.</span></li>
+      <li><i class="no"></i><span>It hasn't been measured on photos from Malaysian users.</span></li>
+      <li><i class="no"></i><span>Scabies and the darkest skin types have too few test cases to be sure of.</span></li>
+      <li><i class="no"></i><span>The clinic list covers the Klang Valley only.</span></li>
+      <li><i class="no"></i><span>After a quiet spell, the first screening can take up to a minute.</span></li></ul></div>
+    <div class="stack"><h3>Next</h3><ul class="plain">
+      <li><svg class="star"><use href="#star"/></svg><span>Collect Malaysian photos with a clinical partner and ethics approval.</span></li>
+      <li><svg class="star"><use href="#star"/></svg><span>Teach it healthy skin, and more conditions.</span></li>
+      <li><svg class="star"><use href="#star"/></svg><span>Have fluent speakers review the Malay and Chinese, and add Tamil.</span></li>
+      <li><svg class="star"><use href="#star"/></svg><span>Run a study with confirmed diagnoses before claiming anything more.</span></li></ul></div>
+  </div>
+</div></section>
+
+<section class="night askband sec" id="ask" data-slide="Questions"><div class="wrap">
+  <div class="stack" style="gap:24px;max-width:760px"><h2>Ask it anything</h2><p class="lede">Simple words or full detail, from the report and the code. It runs in this browser, and nothing you type leaves this computer.</p>
+    <form class="askform" data-askform><input aria-label="Your question" placeholder="How accurate is it, in simple words?" autocomplete="off"><button class="btn main" type="submit">Ask</button></form>
+    <div class="chips"><button class="chip" type="button" data-ask="Isn't 69% too low to be useful?">Isn't 69% too low?</button><button class="chip" type="button" data-ask="Why not just use ChatGPT or Claude for everything?">Why not just use ChatGPT?</button><button class="chip" type="button" data-ask="Does it work on darker skin?">Does it work on darker skin?</button><button class="chip" type="button" data-ask="What happens to my photo and data?">Where does my photo go?</button></div></div>
+  <div class="topics" id="topics"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="stack" style="gap:10px"><h4>Lumis</h4><p>Capstone project, Sunway University, 2026. A screening aid, not a medical diagnosis. Only a doctor can diagnose a skin condition.</p><p><a href="mailto:lumisapp@proton.me">lumisapp@proton.me</a></p></div>
+  <div><h4>More</h4><p><a href="source.html">Source and backend</a><br><a href="https://github.com/whotiss/lumis">GitHub repository</a></p></div>
+  <div><h4>Credits</h4><p>Skyline and dune images made with Google Gemini. Phone modeled in Blender. Data: DermNet and SCIN. The two sample skin photos are from the <a href="https://github.com/google-research-datasets/scin">SCIN dataset</a> (Ward et al., 2024; Google Health and Stanford Medicine), cropped and resized, and shared under the <a href="https://github.com/google-research-datasets/scin/blob/main/LICENSE">SCIN Data Use License</a>, which includes its disclaimer of warranties. Maps: © OpenStreetMap contributors. Fonts: Jost and Inter. 3D by three.js.</p></div>
+</div></footer>
+
+<div class="pbar" role="toolbar" aria-label="Presentation"><button class="icon" type="button" id="pprev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pname"></span><button class="icon" type="button" id="pnext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="icon" type="button" id="pend" aria-label="End presentation"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
