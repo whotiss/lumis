@@ -9,7 +9,7 @@ from pathlib import Path
 class Handler(SimpleHTTPRequestHandler):
     # Windows can have the wrong type for .js in its registry, and browsers refuse modules sent with it
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript",
-                      ".json": "application/json", ".webp": "image/webp", ".glb": "model/gltf-binary", ".ttf": "font/ttf"}
+                      ".json": "application/json", ".webp": "image/webp", ".mp4": "video/mp4", ".glb": "model/gltf-binary", ".ttf": "font/ttf"}
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")

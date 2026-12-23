@@ -168,6 +168,11 @@ body.asking .drawer { transform: none; visibility: visible; transition: transfor
 .it .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: .85rem; color: #A6A8C6; } .it .meta button { border: 0; background: none; padding: 4px 0; color: #C9C6FF; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .it .chip { font-size: .88em; padding: 7px 12px; }
 .drawer .askform { margin: 12px 16px 16px; }
 
+/* the trailer */
+.film .head { margin-bottom: clamp(24px, 4vh, 40px); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: #0F1022; box-shadow: 0 0 0 1px var(--line), 0 30px 90px rgb(91 85 224 / .28); }
+body.present .film video { width: min(100%, (100vh - 230px) * 16 / 9); margin-inline: auto; }
+
 /* presenting */
 .pbar { position: fixed; z-index: 45; left: 50%; bottom: 18px; transform: translateX(-50%); display: none; align-items: center; gap: 6px; padding: 6px; border-radius: 16px; background: rgb(15 16 34 / .88); border: 1px solid #333660; color: #E3E1F2; font-size: .9rem; } .pbar span { padding: 0 10px; min-width: 170px; text-align: center; }
 body.present .pbar { display: flex; } body.present .nav { transform: translateY(-110%); } body.present { font-size: 19px; } .nav { transition: transform .35s; }
