@@ -126,7 +126,7 @@ export class Ask {
     this.last = e;
     const near = (hits || this.find(e.q)).map(h => this.k[h.i]).filter(x => x !== e);
     const same = this.k.filter(x => x !== e && x.topic === e.topic && !near.slice(0, 2).includes(x));
-    return { kind: 'answer', mode, id: e.id, title: e.q, text: e[mode], ref: e.ref, related: [...near.slice(0, 2), ...same.slice(0, 1)], sources: [e], passages: [] };
+    return { kind: 'answer', mode, id: e.id, exact: !!e.exact, title: e.q, text: e[mode], ref: e.ref, related: [...near.slice(0, 2), ...same.slice(0, 1)], sources: [e], passages: [] };
   }
   pick(ids) { return ids.map(id => this.k.find(e => e.id === id)); }
 }

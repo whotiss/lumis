@@ -117,6 +117,15 @@ what did users say|usability
 what is the sus score|usability
 how many people tested it|participants,usability
 did people understand low confidence|lowtask
+what is wrong with question t2b|t2b
+why didnt you pilot the questionnaire|t2b
+why wasnt the wording of t2b piloted beforehand|t2b
+was there a pilot study|t2b
+is there a design flaw in your questionnaire|t2b
+why did only 14 out of 21 people understand the low result|t2b,lowtask
+why did seven participants get it wrong|t2b,lowtask
+how would you fix t2b|t2b
+what flaws did your user study have|t2b
 did you meet your objectives|objectives
 what are your research questions|rqs
 what changed from your proposal|changes

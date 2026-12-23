@@ -9,7 +9,8 @@ const list = [['What is Lumis?', 'simple'], ['How accurate is it?', 'simple'], [
   ['Why did you reject model v2?', 'detail'], ['Is my photo stored?', 'simple'], ['What is MedSigLIP?', 'detail'], ['How many people tested the app?', 'simple'], ['What was the SUS score?', 'simple'],
   ['Can it detect skin cancer?', 'simple'], ['How does the confidence work?', 'detail'], ['What dataset did you use?', 'detail'], ['How much does it cost to run?', 'simple'], ['What are the limitations?', 'detail'],
   ['What happens if the photo has no skin?', 'simple'], ['How fast is it?', 'simple'], ['Explain the architecture', 'detail'], ['Is it a medical device?', 'simple'], ['What would you do next?', 'simple'],
-  ['Is it a medical device?', 'detail'], ['Does Claude decide the result?', 'simple'], ['Can Lumis diagnose me?', 'simple'], ['What does SCIN stand for?', 'simple'], ['Is it better than a dermatologist?', 'simple'], ['Who wrote the Malay text?', 'detail']];
+  ['Is it a medical device?', 'detail'], ['Does Claude decide the result?', 'simple'], ['Can Lumis diagnose me?', 'simple'], ['What does SCIN stand for?', 'simple'], ['Is it better than a dermatologist?', 'simple'], ['Who wrote the Malay text?', 'detail'],
+  ['What was the flaw in question T2b?', 'simple'], ["Why wasn't T2b piloted first?", 'detail'], ['Did people understand Low confidence?', 'detail']];
 let bad = 0, first = 0, total = 0;
 for (const [q, mode] of list) {
   const r = ask.answer(q, mode), msgs = prompt(q, r, mode), t0 = performance.now();

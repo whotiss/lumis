@@ -68,7 +68,7 @@ function hello() { add(`<div class="txt"><p>Hello. I can explain Lumis in simple
 async function send(q) {
   running?.abort();
   const mine = add(esc(q), 'me'), r = ask.answer(q, mode), d = add('');
-  const useAI = model && ai.querySelector('input').checked && ['answer', 'report'].includes(r.kind);
+  const useAI = model && ai.querySelector('input').checked && !r.exact && ['answer', 'report'].includes(r.kind);
   const other = r.mode === 'simple' ? 'detail' : 'simple';
   const finish = (text, by) => {
     d.innerHTML = `<div class="txt">${rich(text)}</div><div class="meta">${r.ref ? `<span>${/^\d/.test(r.ref) ? `Report ${esc(r.ref)}` : esc(r.ref)}</span>` : ''}${by ? `<span>${esc(by)}</span>` : ''}${by?.startsWith('Worded') ? '<button type="button" class="check">Checked answer</button>' : ''}${r.kind === 'answer' ? `<button type="button" data-q="${esc(ask.last?.q || r.title)}" data-as="${other}">${other === 'detail' ? 'More detail' : 'Simpler words'}</button>` : ''}</div>${chips(r.related || [])}`;
