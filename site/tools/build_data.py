@@ -86,7 +86,7 @@ def code():
 
 # ---------------------------------------------------------------- report passages, for the assistant
 def passages():
-    x = zipfile.ZipFile(ROOT / "docs/report/Lumis_CP2_Final_Report.docx").read("word/document.xml").decode("utf-8")
+    x = zipfile.ZipFile(ROOT / "docs/report/FR_24101230.docx").read("word/document.xml").decode("utf-8")
     x = re.sub(r"<w:del [^>]*>.*?</w:del>", "", x, flags=re.S)
     out, head, started, depth, row = [], None, False, 0, []
 

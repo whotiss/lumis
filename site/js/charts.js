@@ -47,7 +47,7 @@ export const charts = {
   },
   final() {
     const g = [['Accuracy', '121 cases', [45.5, 55.4, 69.4]], ['Average sensitivity', 'all five count equally', [48.5, 64.5, 65.7]]];
-    return frame('The one-time test', '121 phone-photo cases that no model had seen', legend(three) + bars({ series: three, groups: g, big: true }) + barTable(three, g), 'v3 beats v1 by 13.2 to 34.7 points in accuracy (95% interval).');
+    return frame('The one-time test', '121 phone-photo cases that no model was trained on', legend(three) + bars({ series: three, groups: g, big: true }) + barTable(three, g), 'v3 beats v1 by 13.2 to 34.7 points in accuracy (95% interval).');
   },
   percondition() {
     const g = [['Acne', '10 cases', [60.0, 90.0, 90.0]], ['Eczema', '77 cases', [44.2, 57.1, 71.4]], ['Tinea', '19 cases', [42.1, 36.8, 63.2]], ['Psoriasis', '13 cases', [46.2, 38.5, 53.8]], ['Scabies', '2 cases', [50.0, 100.0, 50.0]]];

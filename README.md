@@ -581,7 +581,7 @@ iPhone builds run on Codemagic and are installed with Sideloadly; details in [`a
 - Fonts: **Jost** and **Inter** (SIL Open Font License).
 
 The full method, every result and its discussion are in the
-[Capstone 2 final report](docs/report/Lumis_CP2_Final_Report.docx).
+[Capstone 2 final report](docs/report/FR_24101230.docx).
 
 <br>
 

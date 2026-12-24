@@ -89,7 +89,7 @@
 <section class="day sec" id="numbers" data-slide="The numbers"><div class="wrap">
   <div class="head"><h2>Measured, not promised</h2></div>
   <div class="facts">
-    <div><b>69.4%</b><span>right on 121 phone photos no model had seen. The first model got 45.5%.</span></div>
+    <div><b>69.4%</b><span>right on 121 phone photos no model was trained on. The first model got 45.5%.</span></div>
     <div><b>87.8%</b><span>right when it says High confidence, which it does for two photos in three</span></div>
     <div><b>4.1 s</b><span>for a full screening on the live server (median)</span></div>
     <div><b>91.8</b><span>out of 100 for usability, from 21 people. 68 is the benchmark.</span></div>
@@ -129,7 +129,7 @@
   <div class="pane" hidden><div class="stack"><h3>A better score that was a trap</h3><p>Model v2 trained further on phone photos, and its accuracy jumped. But 64% of those photos are eczema, and it had learned that a phone photo means eczema.</p><p>Calling a fungal infection eczema can lead to steroid cream, which makes it worse. <b>v2 was rejected.</b></p></div><div class="card" data-chart="v2"></div></div>
   <div class="pane" hidden><div class="stack"><h3>Stand on a medical encoder</h3><p>MedSigLIP is a Google model already trained on medical images. It stays frozen and turns each photo into numbers. A small classifier learns the five conditions from those.</p><p>It beat v1, and it beat asking Claude directly.</p></div><div class="card" data-chart="encoder"></div></div>
   <div class="pane" hidden><div class="stack"><h3>Five extras, none adopted</h3><p>Each add-on had to clearly help, by a rule written down first. None did. Mixing in Claude's own opinion made the model worse.</p><p>That is evidence for keeping Claude's role small.</p></div><div class="card" data-chart="addons"></div></div>
-  <div class="pane" hidden><div class="stack"><h3>One test, opened once</h3><p>With everything frozen, model v3 met 121 cases that no model had seen. The notebook refuses to run that test a second time.</p><p><b>69.4%</b>, against 45.5% for v1 and 55.4% for Claude. v3 is the model in the app.</p></div><div class="card" data-chart="final"></div></div>
+  <div class="pane" hidden><div class="stack"><h3>One test, opened once</h3><p>With everything frozen, model v3 met 121 cases that no model had been trained on. The notebook refuses to run that test a second time.</p><p><b>69.4%</b>, against 45.5% for v1 and 55.4% for Claude. v3 is the model in the app.</p></div><div class="card" data-chart="final"></div></div>
 </div></section>
 
 <section class="day sec" id="fair" data-slide="Conditions and skin types" style="padding-top:0"><div class="wrap">
