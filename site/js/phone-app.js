@@ -2,6 +2,12 @@
 // in three languages and both themes; screens.json says where each button is. This file adds what moves: scrolling,
 // switches, dialogs, the answers a person taps, history, and the two results the real model gave for the two sample photos.
 export const W = 1186, H = 2559;
+// Two small things Safari lacked before versions 15.4 and 16.
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { return this[i < 0 ? this.length + i : i]; }, configurable: true, writable: true });
+CanvasRenderingContext2D.prototype.roundRect ||= function (x, y, w, h, r = 0) {
+  const [a, b, c, d] = (Array.isArray(r) ? r : [r, r, r, r]).map(k => Math.min(k, w / 2, h / 2));
+  this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
+};
 const STATUS = 118, GAP = 30, ANALYSIS = 4100;          // a screening took 4.10 s on the live server (median)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, darkNow = matchMedia('(prefers-color-scheme: dark)');
 const ease = t => 1 - Math.pow(1 - t, 3), clamp = (v, a, b) => Math.max(a, Math.min(b, v));

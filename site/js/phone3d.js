@@ -1,7 +1,8 @@
 // The working 3D phone. The model comes from site/tools/build_phone.py (Blender); its screen is a canvas that runs the
 // Lumis app (phone-app.js). Tap the screen to use it, then scroll inside it; drag to turn the phone.
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+// Plain paths, here and inside vendor/three: an import map needs Safari 16.4, and older iPads and iPhones lost the phone.
+import * as THREE from '../vendor/three/three.module.js';
+import { GLTFLoader } from '../vendor/three/loaders/GLTFLoader.js';
 import { H, PhoneApp, W } from './phone-app.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

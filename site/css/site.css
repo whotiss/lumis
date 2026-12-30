@@ -90,7 +90,7 @@ body.present .stagebar > :first-child { display: none; }
 .dawn .d { background-image: url(../assets/img/day.webp); opacity: var(--sun, 0); }
 .dawn .hold::before { content: ""; position: absolute; inset: 0 0 auto; height: 40%; z-index: -1; background: linear-gradient(#0F1022, transparent); opacity: calc(1 - var(--sun, 0)); }
 .dawn .hold::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, #F6F3EC); opacity: var(--sun, 0); }
-.dawn .say { position: relative; z-index: 1; display: grid; gap: 20px; justify-items: center; width: min(820px, 100% - 48px); margin-top: -16vh; color: color-mix(in srgb, #1C1B3A calc(var(--sun, 0) * 100%), #F3EFE6); }
+.dawn .say { position: relative; z-index: 1; display: grid; gap: 20px; justify-items: center; width: min(820px, 100% - 48px); margin-top: -16vh; color: rgb(calc(243 - 215 * var(--sun, 0)), calc(239 - 212 * var(--sun, 0)), calc(230 - 172 * var(--sun, 0))); }
 .dawn h2 { color: inherit; }
 
 /* day sections */

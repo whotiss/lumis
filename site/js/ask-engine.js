@@ -159,7 +159,7 @@ export function faithful(text, messages, result) {
   }
   const given = messages.map(m => m.content).join(' ').replace(/,/g, ''), said = text.replace(/,/g, '').replace(/^\s*\d+\.\s/gm, '');
   if ((said.match(/\d+(\.\d+)?/g) || []).some(n => !new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}(?!\\d|\\.\\d)`).test(given))) return false;
-  return said.split(/(?<=[.!?])\s|\n/).every(s => /\b(not|never|no|cannot|can't|isn't|doesn't|does not|without|instead|rather)\b/i.test(s) || !(
+  return said.replace(/([.!?])\s/g, '$1\n').split('\n').every(s => /\b(not|never|no|cannot|can't|isn't|doesn't|does not|without|instead|rather)\b/i.test(s) || !(
     /\bclaude\b[^,;]{0,60}\b(choos|decid|pick|diagnos|predict|classif|identif|determin)\w*/i.test(s) || /\blumis\b[^,;]{0,40}\b(is|as) (considered |classed as |regarded as )?an? (registered |certified |approved )?(medical device|diagnosis)\b/i.test(s) ||
     /\b(lumis|it|app)\b[^,;]{0,20}\b(can )?(diagnose|cure)s?\b/i.test(s)));
 }
